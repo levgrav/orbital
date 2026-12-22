@@ -307,7 +307,7 @@ private fun Hero(tab: Int, size: Int, onAbout: () -> Unit) {
             Text("O R B I T A L", color = lavender, fontSize=14.sp, fontWeight=FontWeight.Bold, modifier=Modifier.weight(1f))
             TextButton(onClick=onAbout) { Text("About", color=soft, fontSize=12.sp) }
         }
-        Row(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF41325F),Color(0xFF29243F))), RoundedCornerShape(25.dp)).padding(14.dp),
+        if (tab != 4) Row(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF41325F),Color(0xFF29243F))), RoundedCornerShape(25.dp)).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(title, color=cream, fontSize=23.sp, fontWeight=FontWeight.Bold, lineHeight=27.sp)
@@ -433,6 +433,7 @@ private fun EventEditor(existing: Event?, onDismiss: () -> Unit, onSave: (Event)
         }) { Text("Save") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } })
 }
+
 
 
 

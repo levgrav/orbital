@@ -13,3 +13,4 @@ tools/ephemeris/de440.bsp
 *.jks
 *.keystore
 
+gradle/gradle-daemon-jvm.properties
