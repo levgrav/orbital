@@ -2,9 +2,13 @@
 
 A native Android calendar for birthdays, anniversaries and other events. Local-only; no account or network access needed at runtime.
 
+## Data provenance
+
+Levi Eby, Orbital project, produced the custom two-dimensional data file `de440xy.eph` using `tools/ephemeris/pack.py`. The source measurements and model are from [JPL DE440](https://ssd.jpl.nasa.gov/planets/eph_export.html). Orbital projects the source coefficients onto the J2000 ecliptic and stores them in its own format. The source SPK file and SPICE Toolkit are excluded from this distribution. See [NAIF’s redistribution rules](https://naif.jpl.nasa.gov/naif/rules.html).
+
 ## Version 0.5.0
 
-The [architecture guide](ARCHITECTURE.md) explains how to add a method, follow state through the five tabs, and verify changes. The [release guide](RELEASE.md) describes the separate local signing and private distribution process. Calculation settings and saved celebrations remain compatible with 0.4.0.
+The [architecture guide](ARCHITECTURE.md) explains how to add a method, follow state through the five tabs, and verify changes. The [release guide](RELEASE.md) describes the local signing and distribution process. Calculation settings and saved celebrations remain compatible with 0.4.0.
 
 ## Version 0.4.0
 
