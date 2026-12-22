@@ -28,8 +28,9 @@ object Reminders {
         val manager = context.getSystemService(AlarmManager::class.java)
         val pending = pending(context)
         manager.cancel(pending)
+        val method = EventStore.method(context)
         val next = EventStore.load(context).flatMap { event ->
-            event.reminders.map { Orbit.next(event, it, from) }
+            event.reminders.map { method.next(event, it, from) }
         }.minByOrNull { it.instant }
         EventStore.setAlarmTime(context, next?.instant?.toEpochMilli() ?: 0L)
         if (next != null) manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.instant.toEpochMilli(), pending)
@@ -42,8 +43,9 @@ class ReminderReceiver : BroadcastReceiver() {
         val now = Instant.now()
         if (now.toEpochMilli() < alarm) { Reminders.schedule(context); return }
         val since = Instant.ofEpochMilli(alarm)
+        val method = EventStore.method(context)
         val all = EventStore.load(context).flatMap { event ->
-            Orbit.between(listOf(event), event.reminders, since, now.plusMillis(1))
+            method.between(listOf(event), event.reminders, since, now.plusMillis(1))
         }
         if (Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
             val nm = context.getSystemService(NotificationManager::class.java)
@@ -52,7 +54,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 val body = "${it.event.name} · ${it.planet.title} anniversary #${it.number}"
                 val n = Notification.Builder(context, Reminders.CHANNEL)
                     .setSmallIcon(android.R.drawable.ic_popup_reminder)
-                    .setContentTitle("Another orbit complete!")
+                    .setContentTitle("Time to celebrate!")
                     .setContentText(body).setContentIntent(open).setAutoCancel(true).build()
                 nm.notify("${it.event.id}-${it.planet.name}-${it.number}".hashCode(), n)
             }

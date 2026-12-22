@@ -37,7 +37,7 @@ private fun track(p:Planet,focus:Event?,time:Instant):Track {
     val origin=focus?.let{Ephemeris.position(p,it.start)}
     val current=Ephemeris.position(p,time)
     if(current==null)return Track(p,emptyList(),emptyList(),null,origin)
-    val progress=focus?.takeIf{time>=it.start && origin!=null}?.let{Orbit.progress(it,p,time)}
+    val progress=focus?.takeIf{time>=it.start && origin!=null}?.let{Orbit.JPL.progress(it,p,time)}
     val start=maxOf(progress?.previous?:time.minusMillis(p.periodMillis/2),JplKernel.minimum)
     val end=minOf(progress?.next?.instant?:time.plusMillis(p.periodMillis/2),JplKernel.maximum)
     val points=sample(p,start,end,160)
@@ -157,7 +157,7 @@ internal fun SolarView(events:List<Event>,focus:Event?,onSelect:(String)->Unit,n
                     }
                     focus?.let{e->
                         if(time>=e.start && selected.current!=null && selected.origin!=null) {
-                            val p=Orbit.progress(e,selectedPlanet,time)
+                            val p=Orbit.JPL.progress(e,selectedPlanet,time)
                             Text(String.format(Locale.US,"%.2f%% of orbit completed",p.fraction*100),color=peach,fontSize=13.sp)
                         }
                     }

@@ -25,19 +25,23 @@ class JplTest {
                 assertEquals(p.title+" y",c[4].toDouble(),pos.y,.25)
                 val event=Event("reference","Reference",LocalDate.of(2020,1,1),LocalTime.NOON,ZoneOffset.UTC)
                 assertEquals(origin,event.start)
-                val a=Orbit.at(event,p,1)
+                val a=Orbit.JPL.at(event,p,1)
                 assertTrue(p.title,a.usesEphemeris)
                 assertTrue(p.title+" return error "+Duration.between(expected,a.instant),
                     abs(Duration.between(expected,a.instant).toMillis())<250)
+                val aligned = Orbit.CALENDAR.at(event,p,1)
+                assertTrue(aligned.aligned)
+                assertNotEquals(a.instant, aligned.instant)
+                assertEquals(a, Orbit.JPL.at(event,p,1))
                 val residual=Ephemeris.fraction(p,event.start,a.instant)!!
                 assertTrue(p.title, residual<1e-7 || residual>1-1e-7)
-                assertEquals(1L,Orbit.next(event,p,a.instant).number)
-                assertEquals(2L,Orbit.next(event,p,a.instant.plusMillis(1)).number)
+                assertEquals(1L,Orbit.JPL.next(event,p,a.instant).number)
+                assertEquals(2L,Orbit.JPL.next(event,p,a.instant.plusMillis(1)).number)
             }
             assertNull(kernel.position(Planet.MARS,Instant.parse("1500-01-01T00:00:00Z")))
             val historic=Event("historic","Historic",LocalDate.of(1776,7,4),LocalTime.NOON,ZoneOffset.UTC)
             for(p in Planet.entries) {
-                val a=Orbit.next(historic,p,Instant.parse("2026-12-22T00:00:00Z"))
+                val a=Orbit.JPL.next(historic,p,Instant.parse("2026-12-22T00:00:00Z"))
                 assertTrue(p.title,a.usesEphemeris)
             }
         } finally { Ephemeris.kernel=null }

@@ -2,7 +2,15 @@
 
 A native Android calendar for birthdays, anniversaries and other events. Local-only; no account or network access needed at runtime.
 
-## Model
+## Version 0.4.0
+
+Tap the method at the top of any tab. The setting applies to all events, charts, countdowns and reminders. Existing installations default to Calendar-aligned. Select Astronomical (JPL) for the previous predictions. The selector compares the same numbered Earth anniversary in the event's original zone. Other screens use device time, which can cross a date boundary.
+
+Calendar-aligned is a convention. Multiply the anniversary number by the planet's mean sidereal period divided by Earth's. Add the whole years to the original local date and time, then interpolate the fractional part over the elapsed time to the next yearly anchor. Both anchors use the original date in its source zone. Feb 29 becomes Feb 28 in common years and returns in leap years. Local clock gaps shift forward and overlaps use the earlier offset. Progress measures elapsed time between celebrations.
+
+Astronomical progress measures longitude. Space always uses JPL positions and orbital arcs, independent of the celebration method. Date-only inputs assume midnight. Future time-zone rules and leap seconds are uncertain. Android may delay notifications.
+
+## Astronomical model
 Version 0.3 calculates returns to the original heliocentric longitude in the fixed J2000 ecliptic plane for all eight planets, including Earth. Date-only input uses midnight in the chosen source zone; the input is explicitly marked approximate. Local display follows the phone's time zone. Reminders are best effort with Android's battery scheduling.
 
 Open this directory in Android Studio, sync Gradle, run app on a USB-debugging enabled Android phone (Android 8+). 

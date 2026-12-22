@@ -134,12 +134,12 @@ internal fun cadence(planet: Planet): String {
 }
 
 @Composable
-internal fun OrbitCard(event: Event, planet: Planet, now: Instant, zone: ZoneId, through: Instant) {
-    val op = Orbit.progress(event, planet, now)
+internal fun OrbitCard(method: Orbit, event: Event, planet: Planet, now: Instant, zone: ZoneId, through: Instant) {
+    val op = method.progress(event, planet, now)
     val a = op.next
     val next = a.instant.atZone(zone)
     val c = Color(planet.color)
-    val marks = Orbit.between(listOf(event), setOf(planet), now, through)
+    val marks = method.between(listOf(event), setOf(planet), now, through)
     val span = Duration.between(now, through).toMillis().toDouble()
     Card(colors = CardDefaults.cardColors(containerColor = card), modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp)) {
@@ -157,7 +157,7 @@ internal fun OrbitCard(event: Event, planet: Planet, now: Instant, zone: ZoneId,
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Orbit angle progress", color = soft, fontSize = 12.sp)
+                Text(if (a.aligned) "Time elapsed" else "Orbit angle progress", color = soft, fontSize = 12.sp)
                 Text("${(op.fraction * 100).toInt()}%", color = c, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             }
             Box(Modifier.fillMaxWidth().height(10.dp).background(night, RoundedCornerShape(9.dp))) {
@@ -197,7 +197,7 @@ internal fun OrbitCard(event: Event, planet: Planet, now: Instant, zone: ZoneId,
 
 
 @Composable
-internal fun FrequencyOverview(event: Event, now: Instant, through: Instant) {
+internal fun FrequencyOverview(method: Orbit, event: Event, now: Instant, through: Instant) {
     val span = Duration.between(now, through).toMillis().toDouble()
     Card(colors = CardDefaults.cardColors(containerColor = card), modifier=Modifier.fillMaxWidth(),
         shape=RoundedCornerShape(22.dp)) {
@@ -211,7 +211,7 @@ internal fun FrequencyOverview(event: Event, now: Instant, through: Instant) {
                 Spacer(Modifier.width(25.dp))
             }
             Planet.entries.forEach { p ->
-                val marks = Orbit.between(listOf(event), setOf(p), now, through)
+                val marks = method.between(listOf(event), setOf(p), now, through)
                 val c = Color(p.color)
                 Row(Modifier.fillMaxWidth().height(27.dp), verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(5.dp)) {
@@ -235,7 +235,7 @@ internal fun FrequencyOverview(event: Event, now: Instant, through: Instant) {
                     Text(marks.size.toString(),color=c, fontWeight=FontWeight.Bold,fontSize=13.sp,modifier=Modifier.width(21.dp))
                 }
             }
-            Text("Scroll down for countdowns and current orbit progress.", color=soft,fontSize=11.sp)
+            Text("Scroll down for countdowns and year progress.", color=soft,fontSize=11.sp)
         }
     }
 }
@@ -244,6 +244,8 @@ internal fun FrequencyOverview(event: Event, now: Instant, through: Instant) {
 
 
 internal fun precisionNote(a: Anniversary): String = when {
+    a.aligned && a.event.time == null -> " (calendar, midnight assumed)"
+    a.aligned -> " (calendar)"
     !a.usesEphemeris && a.event.time==null -> " (mean estimate; midnight)"
     !a.usesEphemeris -> " (mean estimate)"
     a.event.time==null -> " (midnight assumed)"

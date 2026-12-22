@@ -69,6 +69,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun OrbitalScreen(events: List<Event>, onChange: (List<Event>) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var method by remember { mutableStateOf(EventStore.method(context)) }
+    var choosing by remember { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
     var now by remember { mutableStateOf(Instant.now()) }
     LaunchedEffect(Unit) { while (true) { delay(30000); now = Instant.now() } }
@@ -86,14 +89,14 @@ private fun OrbitalScreen(events: List<Event>, onChange: (List<Event>) -> Unit) 
     val sorted = remember(events) { events.sortedWith(compareBy<Event> { it.kind != EventKind.BIRTHDAY }.thenBy { it.name.lowercase() }) }
     val visible = if (personFilter == null || sorted.none { it.id == personFilter }) sorted else sorted.filter { it.id == personFilter }
     val focus = sorted.firstOrNull { it.id == orbitPerson } ?: sorted.firstOrNull()
-    val days = remember(visible, planets, month, zone) {
-        Orbit.between(visible, planets, month.atDay(1).atStartOfDay(zone).toInstant(),
+    val days = remember(method, visible, planets, month, zone) {
+        method.between(visible, planets, month.atDay(1).atStartOfDay(zone).toInstant(),
             month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant())
             .groupBy { it.instant.atZone(zone).toLocalDate() }
     }
     val yearEnd = now.atZone(zone).plusYears(1).toInstant()
-    val upcoming = remember(visible, planets, zone, now) {
-        Orbit.between(visible, planets, now, yearEnd)
+    val upcoming = remember(method, visible, planets, zone, now) {
+        method.between(visible, planets, now, yearEnd)
             .groupBy { it.instant.atZone(zone).toLocalDate() }
     }
     val selectedEvents = days[selectedDay].orEmpty()
@@ -121,7 +124,7 @@ private fun OrbitalScreen(events: List<Event>, onChange: (List<Event>) -> Unit) 
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 92.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                Hero(tab, sorted.size, onAbout = { info = true })
+                Hero(tab, method, { choosing = true }, onAbout = { info = true })
             }
             if (tab == 0 || tab == 1) {
                 item {
@@ -229,14 +232,14 @@ private fun OrbitalScreen(events: List<Event>, onChange: (List<Event>) -> Unit) 
                     if (focus == null) item { Empty("Add a person or anniversary to see their journeys around the Sun.") }
                     else {
                         item { SelectionRow(sorted, focus.id, all = false, onSelect = { orbitPerson = it }) }
-                        item { FrequencyOverview(focus, now, yearEnd) }
-                        items(Planet.entries) { planet -> OrbitCard(focus, planet, now, zone, yearEnd) }
+                        item { FrequencyOverview(method, focus, now, yearEnd) }
+                        items(Planet.entries) { planet -> OrbitCard(method, focus, planet, now, zone, yearEnd) }
                     }
                 }
                 4 -> {
                     item {
                         Text("The solar system", style=MaterialTheme.typography.titleLarge, fontWeight=FontWeight.Bold)
-                        Text("Actual planetary positions on your original date and today.",color=soft,fontSize=13.sp)
+                        Text("Space always uses JPL positions and arcs. Calendar celebrations can fall before or after a physical return.",color=soft,fontSize=13.sp)
                     }
                     item { SolarView(sorted,focus,onSelect={orbitPerson=it},now=now,zone=zone) }
                 }
@@ -247,7 +250,7 @@ private fun OrbitalScreen(events: List<Event>, onChange: (List<Event>) -> Unit) 
                     }
                     if (events.isEmpty()) item { Empty("Add your friends, family, and favourite moments in history.") }
                     items(sorted, key = { it.id }) { event ->
-                        val next = Planet.entries.map { Orbit.next(event, it, now) }.minByOrNull { it.instant }!!
+                        val next = Planet.entries.map { method.next(event, it, now) }.minByOrNull { it.instant }!!
                         Card(colors = CardDefaults.cardColors(containerColor = card), shape=RoundedCornerShape(22.dp)) {
                             Column(Modifier.padding(14.dp)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -283,20 +286,28 @@ private fun OrbitalScreen(events: List<Event>, onChange: (List<Event>) -> Unit) 
         title = { Text("Delete occasion?") }, text = { Text("Delete ${delete?.name} and its reminders from this device.") },
         confirmButton = { TextButton(onClick = { onChange(events.filter { it.id != delete?.id }); delete = null }) { Text("Delete") } },
         dismissButton = { TextButton(onClick = { delete = null }) { Text("Cancel") } })
+    if (choosing) MethodDialog(method, if (tab in 2..4) focus else visible.firstOrNull(), now,
+        dismiss = { choosing = false }, select = {
+            if (method != it) {
+                EventStore.setMethod(context, it)
+                method = it
+                now = Instant.now()
+            }
+        })
     if (info) AlertDialog(onDismissRequest = { info = false },
         title = { Text("How Orbital works") },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("An orbital birthday is a return to the original heliocentric J2000 ecliptic longitude. The bundled NASA/JPL DE440 ephemeris determines positions and the app numerically solves each return. Orbital paths shift, so a planet need not be at exactly the same 3D point.")
-            Text("Earth also uses its actual orbital return, which can differ from a conventional calendar birthday. Outer planets use system barycenters. Predictions depend on the ephemeris, input time, and future leap seconds; historical civil-time conversions are approximate.")
+            Text("In Astronomical mode, a birthday is a return to the original heliocentric J2000 ecliptic longitude. The bundled NASA/JPL DE440 ephemeris determines positions and the app numerically solves each return. Orbital paths shift, so a planet need not be at exactly the same 3D point.")
+            Text("In that mode Earth also uses its actual orbital return, which can differ from a conventional calendar birthday. Outer planets use system barycenters. Predictions depend on the ephemeris, input time, and future leap seconds; historical civil-time conversions are approximate.")
             Text("Times are shown in your phone's time zone. When the original time is unknown, calculations assume midnight in the source zone.")
             Text("Notifications are best effort and may arrive late due to Android battery policies.")
-            Text("DE440 data span 1550-2650. Beyond it, dates are explicitly marked mean estimates and spatial positions are unavailable. Events and the ephemeris stay on this device.")
+            Text("DE440 data span 1550-2650. Beyond it, astronomical dates are explicitly marked mean estimates and spatial positions are unavailable. Events and the ephemeris stay on this device.")
         } },
         confirmButton = { TextButton(onClick = { info = false }) { Text("Close") } })
 }
 
 @Composable
-private fun Hero(tab: Int, size: Int, onAbout: () -> Unit) {
+private fun Hero(tab: Int, method: Orbit, choose: () -> Unit, onAbout: () -> Unit) {
     val title = listOf("The universe is celebrating!", "Coming around again", "The birthday race", "Your cosmic guest list", "Your solar system")[tab]
     val subtitle = listOf("One birthday. Eight planets. Endless reasons for cake.",
         "Every orbit is another reason to celebrate.",
@@ -305,6 +316,7 @@ private fun Hero(tab: Int, size: Int, onAbout: () -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("O R B I T A L", color = lavender, fontSize=14.sp, fontWeight=FontWeight.Bold, modifier=Modifier.weight(1f))
+            TextButton(onClick=choose) { Text(method.title + " \u25BE", color=peach, fontSize=13.sp) }
             TextButton(onClick=onAbout) { Text("About", color=soft, fontSize=12.sp) }
         }
         if (tab != 4) Row(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF41325F),Color(0xFF29243F))), RoundedCornerShape(25.dp)).padding(14.dp),
@@ -437,3 +449,45 @@ private fun EventEditor(existing: Event?, onDismiss: () -> Unit, onSave: (Event)
 
 
 
+
+@Composable
+private fun MethodDialog(method: Orbit, event: Event?, now: Instant, dismiss: () -> Unit, select: (Orbit) -> Unit) {
+    AlertDialog(onDismissRequest = dismiss,
+        title = { Text("Celebration dates", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Changes all eight planets and reminders immediately.", color = soft)
+                val number = event?.let { Orbit.CALENDAR.next(it, Planet.EARTH, now).number }
+                if (event != null) {
+                    Text("${event.name}  /  Earth #$number", color = lavender, fontWeight = FontWeight.Bold)
+                }
+                Orbit.entries.forEach { option ->
+                    val active = option == method
+                    Column(Modifier.fillMaxWidth()
+                        .background(if (active) Color(0xFF44365F) else night, RoundedCornerShape(18.dp))
+                        .clickable { select(option) }.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = active, onClick = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text(option.title, fontWeight = FontWeight.Bold, color = cream)
+                        }
+                        Text(if (option == Orbit.CALENDAR)
+                            "Keeps Earth birthdays in the original time zone. All planets scale their average years to calendar years. Feb 29 uses Feb 28 in common years."
+                            else "Predicts returns to the original angle around the Sun. Even Earth can land on a different date.",
+                            fontSize = 13.sp, lineHeight = 18.sp, color = soft)
+                        if (event != null && number != null) {
+                            val a = option.at(event, Planet.EARTH, number)
+                            val local = a.instant.atZone(event.zone)
+                            Text(local.format(displayDate), color = peach, fontWeight = FontWeight.Bold)
+                            Text(local.format(displayTime) + if (!a.aligned && !a.usesEphemeris) " (mean estimate)" else "",
+                                color = cream, fontSize = 12.sp)
+                        }
+                    }
+                }
+                Text("Calendar dates are a convention. Space always shows JPL positions. Missing times assume midnight. Future clocks are uncertain. Other screens use phone time.",
+                    color = soft, fontSize = 12.sp, lineHeight = 17.sp)
+            }
+        },
+        confirmButton = { TextButton(onClick = dismiss) { Text("Done") } })
+}

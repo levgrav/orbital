@@ -7,6 +7,14 @@ import java.time.*
 
 object EventStore {
     private fun prefs(context: Context) = context.getSharedPreferences("orbital", Context.MODE_PRIVATE)
+    fun method(context: Context): Orbit =
+        Orbit.entries.firstOrNull { it.name == prefs(context).getString("method", null) } ?: Orbit.CALENDAR
+
+    fun setMethod(context: Context, method: Orbit) {
+        prefs(context).edit().putString("method", method.name).commit()
+        Reminders.schedule(context)
+    }
+
     fun load(context: Context): List<Event> = try {
         val arr = JSONArray(prefs(context).getString("events", "[]"))
         (0 until arr.length()).mapNotNull { i ->
