@@ -2,6 +2,10 @@
 
 A native Android calendar for birthdays, anniversaries and other events. Local-only; no account or network access needed at runtime.
 
+## Version 0.5.0
+
+The [architecture guide](ARCHITECTURE.md) explains how to add a method, follow state through the five tabs, and verify changes. The [release guide](RELEASE.md) describes the separate local signing and private distribution process. Calculation settings and saved celebrations remain compatible with 0.4.0.
+
 ## Version 0.4.0
 
 Tap the method at the top of any tab. The setting applies to all events, charts, countdowns and reminders. Existing installations default to Calendar-aligned. Select Astronomical (JPL) for the previous predictions. The selector compares the same numbered Earth anniversary in the event's original zone. Other screens use device time, which can cross a date boundary.
