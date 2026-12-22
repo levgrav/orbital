@@ -1,0 +1,15 @@
+.gradle/
+.idea/
+**/build/
+local.properties
+*.iml
+
+tools/ephemeris/deps/
+tools/ephemeris/de440.bsp
+
+.kotlin/
+**/__pycache__/
+*.apk
+*.jks
+*.keystore
+
