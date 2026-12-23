@@ -6,6 +6,10 @@ A native Android calendar for birthdays, anniversaries and other events. Local-o
 
 Levi Eby, Orbital project, produced the custom two-dimensional data file `de440xy.eph` using `tools/ephemeris/pack.py`. The source measurements and model are from [JPL DE440](https://ssd.jpl.nasa.gov/planets/eph_export.html). Orbital projects the source coefficients onto the J2000 ecliptic and stores them in its own format. The source SPK file and SPICE Toolkit are excluded from this distribution. See [NAIF’s redistribution rules](https://naif.jpl.nasa.gov/naif/rules.html).
 
+## Version 0.6.2
+
+Calendar shows up to three individual celebration dots per day, even when entries share a color. Three dots and **+12** mean 15 celebrations. Select a day to see the full count and list. The screen reader also announces the full count. All three reflect your person and planet filters.
+
 ## Version 0.6.1
 
 In **New celebration** or **Edit celebration**, enter eight digits in year, month, day order. For Independence Day, select **Anniversary** and enter **17760704**. Orbital shows Thursday, July 4, 1776. You can also paste `1776-07-04`. **Clear** lets you replace an existing date. **Pick** opens the Android calendar for modern dates.

@@ -8,14 +8,18 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.levieby.orbital.domain.*
 import java.time.*
@@ -71,46 +75,17 @@ internal fun LazyListScope.calendarScreen(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                         repeat(7) { d ->
                             val n = week * 7 + d - offset + 1
-                            if (n !in 1..month.lengthOfMonth())
-                                Spacer(Modifier.weight(1f).height(52.dp))
+                            if (n !in 1..month.lengthOfMonth()) Spacer(Modifier.weight(1f))
                             else {
                                 val day = month.atDay(n)
-                                val entries = days[day].orEmpty()
-                                val chosen = selectedDay == day
-                                val shape = RoundedCornerShape(13.dp)
-                                val colors = entries.map { personColor(it.event) }.distinct()
-                                Column(
-                                    Modifier.weight(1f)
-                                        .padding(2.dp)
-                                        .height(49.dp)
-                                        .background(
-                                            if (chosen) peach.copy(alpha = .18f)
-                                            else if (entries.isNotEmpty()) Color(0xFF353153)
-                                            else Color.Transparent,
-                                            shape,
-                                        )
-                                        .then(
-                                            if (day == today || chosen)
-                                                Modifier.border(1.dp, peach, shape)
-                                            else Modifier
-                                        )
-                                        .clickable { select(day) }
-                                        .padding(top = 5.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                ) {
-                                    Text(
-                                        n.toString(),
-                                        fontSize = 14.sp,
-                                        color = if (chosen || day == today) peach else cream,
-                                    )
-                                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        colors.take(3).forEach {
-                                            Box(Modifier.size(6.dp).background(it, CircleShape))
-                                        }
-                                    }
-                                    if (entries.size > 1)
-                                        Text("${entries.size}", fontSize = 10.sp, color = soft)
-                                }
+                                CalendarDay(
+                                    day,
+                                    days[day].orEmpty(),
+                                    day == today,
+                                    day == selectedDay,
+                                    { select(day) },
+                                    Modifier.weight(1f),
+                                )
                             }
                         }
                     }
@@ -149,4 +124,97 @@ internal fun LazyListScope.calendarScreen(
             )
         }
     items(selectedEvents) { CelebrationCard(it, zone, share) }
+}
+
+/** One marker per filtered celebration in the same order as the detail list. */
+internal class DayMarkers(entries: List<Anniversary>) {
+    val total = entries.size
+    val colors = entries.take(3).map { personColor(it.event) }
+    val overflow = total - colors.size
+    val overflowLabel = if (overflow > 0) "+$overflow" else null
+    val description =
+        when (total) {
+            0 -> "No celebrations"
+            1 -> "1 celebration"
+            else -> "$total celebrations"
+        }
+}
+
+@Composable
+private fun CalendarDay(
+    day: LocalDate,
+    entries: List<Anniversary>,
+    today: Boolean,
+    chosen: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier,
+) {
+    val markers = DayMarkers(entries)
+    val shape = RoundedCornerShape(13.dp)
+    val fill =
+        when {
+            chosen -> peach.copy(alpha = .18f)
+            entries.isNotEmpty() -> Color(0xFF353153)
+            else -> Color.Transparent
+        }
+    // A week takes the height of its tallest day. Text and markers never share a fixed height.
+    Column(
+        modifier
+            .padding(2.dp)
+            .heightIn(min = 49.dp)
+            .background(fill, shape)
+            .then(if (today || chosen) Modifier.border(1.dp, peach, shape) else Modifier)
+            .clickable(role = Role.Button, onClick = onSelect)
+            .clearAndSetSemantics {
+                val prefix = if (today) "Today, " else ""
+                contentDescription = prefix + day.format(displayDate) + ", " + markers.description
+                selected = chosen
+            }
+            .padding(start = 2.dp, end = 2.dp, top = 8.dp, bottom = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        DayNumber(day.dayOfMonth.toString(), 14, if (chosen || today) peach else cream)
+        if (entries.isNotEmpty()) {
+            // Keep the dots together. Only the overflow label moves down on narrow displays.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    Modifier.width((markers.colors.size * 8 - 2).dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    markers.colors.forEach { color ->
+                        Box(Modifier.weight(1f).aspectRatio(1f).background(color, CircleShape))
+                    }
+                }
+                markers.overflowLabel?.let { DayNumber(it, 10, lavender, FontWeight.Bold) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayNumber(
+    value: String,
+    size: Int,
+    color: Color,
+    weight: FontWeight = FontWeight.Normal,
+) {
+    BasicText(
+        text = value,
+        style =
+            MaterialTheme.typography.bodySmall.copy(
+                color = color,
+                fontWeight = weight,
+                fontSize = size.sp,
+                lineHeight = 1.2.em,
+                letterSpacing = 0.sp,
+                textAlign = TextAlign.Center,
+            ),
+        autoSize = TextAutoSize.StepBased(minFontSize = 4.sp, maxFontSize = size.sp),
+        maxLines = 1,
+    )
 }
