@@ -1,6 +1,14 @@
 package com.levieby.orbital.domain
 
-data class Library(val events: List<Event> = emptyList(), val methodId: String = "CALENDAR") {
+data class Library(
+    val events: List<Event> = emptyList(),
+    val methodId: String = "CALENDAR",
+    val enabled: Set<Planet> = Planet.defaults,
+) {
+    init {
+        require(enabled.isNotEmpty())
+    }
+
     fun save(event: Event): Library {
         val updated =
             if (events.any { it.id == event.id })

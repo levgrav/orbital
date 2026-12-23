@@ -6,6 +6,42 @@ A native Android calendar for birthdays, anniversaries and other events. Local-o
 
 Levi Eby, Orbital project, produced the custom two-dimensional data file `de440xy.eph` using `tools/ephemeris/pack.py`. The source measurements and model are from [JPL DE440](https://ssd.jpl.nasa.gov/planets/eph_export.html). Orbital projects the source coefficients onto the J2000 ecliptic and stores them in its own format. The source SPK file and SPICE Toolkit are excluded from this distribution. See [NAIF’s redistribution rules](https://naif.jpl.nasa.gov/naif/rules.html).
 
+Orbital also uses geometric vectors from [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and reference elements from the [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html). Levi Eby’s Orbital project derives its own two-dimensional samples and celebration dates. NASA and JPL do not endorse the app.
+
+## Version 0.7.0
+
+[Open Orbital Web](https://levgrav.github.io/lab/orbital/) · [Android prerelease](https://github.com/levgrav/orbital/releases/tag/v0.7.0)
+
+**Choose bodies** starts with the eight planets for both new and existing libraries. Check a category, or open **Choose** to pick individual bodies. Apply your selection across the calendar, Upcoming, Orbits, Space, shared cards and reminders. **Planets only** restores the default. At least one body must stay selected. Temporary calendar filters narrow this selection. A card may include other enabled celebrations on the same local day.
+
+The selection is stored separately from events. Hiding a body pauses its Android reminders without removing the saved choices. Enabling a new body does not subscribe events to new alarms. Use **Orbits** for returns more than a year away. The web app uses calendar exports and stores its own local preferences.
+
+| Added bodies | Bundled Horizons coverage, inclusive UTC years | Sample spacing |
+| --- | --- | --- |
+| Ceres | 1601–2499 | 16 days |
+| Pluto, Haumea, Makemake, Eris | 1601–2499 | 64 days |
+| 1P/Halley, 109P/Swift–Tuttle | 1900–2150 | 2 and 3 days respectively |
+| 2P/Encke, 67P/Churyumov–Gerasimenko, 9P/Tempel 1 | 1960–2100 | 1, 4 and 4 days respectively |
+
+**Calendar-aligned** uses the existing source-zone anniversary interpolation. Each new body uses its fixed SBDB osculating period divided by 365.256 days. This is a calendar convention. The period can change with the orbit solution and epoch.
+
+**Astronomical (JPL)** keeps DE440 unchanged for the eight planets. For the ten optional bodies, the solver interpolates geometric heliocentric J2000 ecliptic x and y using cubic Hermite interpolation with sampled velocities. Pluto uses the Pluto system barycenter. Directed longitude counts full turns even for retrograde Halley and Swift–Tuttle. The solver bisects each return to the starting longitude. These **Horizons estimates** can differ from dates of closest approach to the Sun. Comet encounters and outgassing make remote predictions particularly uncertain. Coverage describes available samples, not a guarantee of accuracy.
+
+With an uncovered starting date the app counts fixed periods from the event. After the last covered return it counts from that crossing where possible. These dates are labeled **Mean estimate**. Space only draws available positions and arcs, independent of celebration mode. Neither missing tracks nor past or future civil clock rules can be inferred from a period.
+
+### Rebuilding the optional data
+
+See [catalog.json](tools/ephemeris/catalog.json) for SBDB identifiers, orbit solution IDs, epochs in Julian days, periods in days, directions, targets, sampling steps and supported years. The packer makes serial [SBDB](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) and [Horizons](https://ssd-api.jpl.nasa.gov/doc/horizons.html) API requests, with geometric vectors relative to the Sun in TDB and padding outside the displayed years. Run from the Android repository root with Python 3.
+
+```sh
+python tools/ephemeris/pack_horizons.py build/catalog070
+python tools/ephemeris/horizons_fixtures.py build/catalog070
+```
+
+Keep the raw cache under the ignored build directory. Use a fresh directory for updated solutions. Live JPL solutions can change, so check each identity, solution and period before replacing either platform’s files. The v0.7.0 derived `horizons.eph` is 7,811,968 bytes with SHA-256 `5d6bbb3cd53dceb8596d9974cb74407b4f4c7c3d2fda9be262764bf47f679f06`. Android bundles it offline. Web loads it on demand when small bodies are selected.
+
+The independent fixture uses raw samples for a starting bracket and separate direct Horizons point queries for Newton corrections. Both platforms check all ten starting positions and first returns, including Eris from July 4, 1776. The tolerances of 100 km and 120 seconds test agreement with these samples, not real-world prediction uncertainty. Both platforms also check calendar dates, coverage edges and monotonic returns.
+
 ## Version 0.6.2
 
 Calendar shows up to three individual celebration dots per day, even when entries share a color. Three dots and **+12** mean 15 celebrations. Select a day to see the full count and list. The screen reader also announces the full count. All three reflect your person and planet filters.

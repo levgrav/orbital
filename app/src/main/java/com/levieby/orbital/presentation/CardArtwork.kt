@@ -201,11 +201,51 @@ internal class CardArtwork(private val content: CardContent) {
         if (ring) {
             page.withRotation(angle) { drawOval(orbit, paint(purple, 13f)) }
         }
+        if (p.family == Family.COMET) {
+            page.drawLine(36f, -15f, 168f, -102f, paint((c and 0xffffff) or 0x66000000, 43f))
+            page.drawLine(30f, -12f, 155f, -122f, paint(paper, 9f))
+            page.drawLine(47f, 4f, 167f, -65f, paint(c, 12f))
+            spark(129f, -125f, 12f, mint)
+        }
         dot(0f, 6f, 101f, 0x4422183a)
         dot(0f, 0f, 100f, c)
         page.save()
         page.clipPath(Path().apply { addCircle(0f, 0f, 100f, Path.Direction.CW) })
         when (p) {
+            Planet.PLUTO -> {
+                val heart =
+                    Path().apply {
+                        moveTo(23f, -27f)
+                        cubicTo(-55f, -70f, 8f, -100f, 23f, -70f)
+                        cubicTo(40f, -103f, 96f, -65f, 23f, -27f)
+                    }
+                page.drawPath(heart, paint(paper))
+                page.drawOval(-110f, 55f, 15f, 83f, paint(0x66a55348))
+            }
+            Planet.CERES,
+            Planet.ERIS -> {
+                dot(-51f, -46f, 26f, 0x401a1735)
+                dot(-49f, -45f, 12f, paper)
+                dot(51f, 53f, 17f, 0x401a1735)
+                dot(48f, 51f, 6f, paper)
+                if (p == Planet.ERIS) page.drawOval(-90f, 65f, 80f, 105f, paint(paper))
+            }
+            Planet.HAUMEA,
+            Planet.MAKEMAKE -> {
+                page.drawLine(-102f, -18f, 95f, -66f, paint(0x99fff1da.toInt(), 24f))
+                page.drawLine(-101f, 89f, 104f, 48f, paint(0x40281c40, 16f))
+                if (p == Planet.MAKEMAKE) dot(-42f, -47f, 24f, 0x70823838)
+            }
+            Planet.HALLEY,
+            Planet.ENCKE,
+            Planet.CHURYUMOV,
+            Planet.TEMPEL,
+            Planet.SWIFT_TUTTLE -> {
+                dot(-53f, -40f, 20f, 0x4039225a)
+                dot(-25f, -55f, 9f, 0x5039225a)
+                dot(50f, 54f, 18f, 0x4039225a)
+                spark(-49f, 50f, 12f, paper)
+            }
             Planet.EARTH -> {
                 page.drawColor(0xff65b8ed.toInt())
                 val land = 0xff7ed6a6.toInt()

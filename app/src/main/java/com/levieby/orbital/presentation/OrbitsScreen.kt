@@ -38,7 +38,7 @@ internal fun LazyListScope.orbitsScreen(
             fontWeight = FontWeight.Bold,
         )
         Text(
-            "How far through each planetary year? Every dot is a birthday or anniversary in the next 12 months.",
+            "How far through each orbit? Every dot is a birthday or anniversary in the next 12 months.",
             color = soft,
             fontSize = 13.sp,
         )
@@ -48,7 +48,7 @@ internal fun LazyListScope.orbitsScreen(
     else {
         item { SelectionRow(sorted, focus.id, all = false, onSelect = select) }
         item { FrequencyOverview(content, now, yearEnd) }
-        items(Planet.entries) { planet ->
+        items(content.progress.keys.toList()) { planet ->
             OrbitCard(content, focus, planet, now, zone, yearEnd, share)
         }
     }
@@ -199,14 +199,14 @@ internal fun FrequencyOverview(content: Content.Orbits, now: Instant, through: I
                 fontWeight = FontWeight.Bold,
                 fontSize = 17.sp,
             )
-            Text("Compare all eight planets on the same timeline.", color = soft, fontSize = 12.sp)
+            Text("Compare your selected bodies on one timeline.", color = soft, fontSize = 12.sp)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.width(84.dp))
+                Spacer(Modifier.width(103.dp))
                 Text("Today", color = soft, fontSize = 10.sp, modifier = Modifier.weight(1f))
                 Text("+1 year", color = soft, fontSize = 10.sp)
                 Spacer(Modifier.width(25.dp))
             }
-            Planet.entries.forEach { p ->
+            content.progress.keys.forEach { p ->
                 val marks = content.marks[p].orEmpty()
                 val c = Color(p.color)
                 Row(
@@ -215,7 +215,7 @@ internal fun FrequencyOverview(content: Content.Orbits, now: Instant, through: I
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     Box(Modifier.size(9.dp).background(c, CircleShape))
-                    Text(p.title, color = cream, fontSize = 12.sp, modifier = Modifier.width(65.dp))
+                    Text(p.title, color = cream, fontSize = 12.sp, modifier = Modifier.width(84.dp))
                     Canvas(Modifier.weight(1f).height(21.dp)) {
                         val margin = 5.dp.toPx()
                         val start = margin

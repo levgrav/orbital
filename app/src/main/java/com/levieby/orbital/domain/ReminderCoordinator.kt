@@ -28,7 +28,10 @@ class ReminderCoordinator(
             library.events
                 .asSequence()
                 .flatMap { event ->
-                    event.reminders.asSequence().map { method.next(event, it, from).instant }
+                    event.reminders
+                        .asSequence()
+                        .filter { it in library.enabled }
+                        .map { method.next(event, it, from).instant }
                 }
                 .minOrNull()
         alarm.replace(next)
@@ -41,7 +44,9 @@ class ReminderCoordinator(
         val pending =
             if (due != null && due <= now && due >= now.minus(Duration.ofDays(1))) {
                 val method = methods.resolve(library.methodId)
-                library.events.flatMap { method.between(listOf(it), it.reminders, due, until) }
+                library.events.flatMap {
+                    method.between(listOf(it), it.reminders.intersect(library.enabled), due, until)
+                }
             } else emptyList()
         // Advance before posting so repeated boot/activity callbacks do not double-deliver.
         replace(library, until)

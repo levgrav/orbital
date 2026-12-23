@@ -47,6 +47,7 @@ data class Dashboard(
     val method: MethodLabel,
     val choices: List<Choice>,
     val content: Content,
+    val enabled: Set<Planet> = Planet.defaults,
 )
 
 /** Only compute the active tab. Reuse the timeline marks for both charts. */
@@ -56,9 +57,10 @@ class DashboardQuery(
     private val solar: SolarTracks,
 ) {
     fun card(primary: Anniversary, state: Dashboard) =
-        cardFor(primary, state.sorted, state.zone, methods.resolve(state.method.id))
+        cardFor(primary, state.sorted, state.zone, methods.resolve(state.method.id), state.enabled)
 
     fun run(library: Library, options: Options, now: Instant, zone: ZoneId): Dashboard {
+        val enabled = Planet.entries.filter { it in library.enabled }.toSet()
         val sorted =
             library.events.sortedWith(
                 compareBy<Event> { it.kind != EventKind.BIRTHDAY }.thenBy { it.name.lowercase() }
@@ -79,32 +81,28 @@ class DashboardQuery(
                         if (upcoming) through
                         else month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant()
                     Content.Dates(
-                        method.between(visible, options.planets, from, until).groupBy {
-                            it.instant.atZone(zone).toLocalDate()
-                        }
+                        method
+                            .between(visible, enabled.intersect(options.planets), from, until)
+                            .groupBy { it.instant.atZone(zone).toLocalDate() }
                     )
                 }
                 Tab.PEOPLE ->
                     Content.People(
                         sorted.associate { event ->
                             event.id to
-                                Planet.entries
-                                    .map { method.next(event, it, now) }
-                                    .minBy { it.instant }
+                                enabled.map { method.next(event, it, now) }.minBy { it.instant }
                         }
                     )
                 Tab.ORBITS ->
                     if (focus == null) Content.Orbits(emptyMap(), emptyMap())
                     else {
-                        val progress =
-                            Planet.entries.associateWith { method.progress(focus, it, now) }
-                        val marks =
-                            method.between(listOf(focus), Planet.entries.toSet(), now, through)
+                        val progress = enabled.associateWith { method.progress(focus, it, now) }
+                        val marks = method.between(listOf(focus), enabled, now, through)
                         Content.Orbits(progress, marks.groupBy { it.planet })
                     }
                 Tab.SPACE -> {
                     val time = if (options.atBirth && focus != null) focus.start else now
-                    Content.Space(time, solar.calculate(focus, time))
+                    Content.Space(time, solar.calculate(focus, time, enabled))
                 }
             }
         val example = if (content is Content.Dates) visible.firstOrNull() else focus
@@ -118,6 +116,7 @@ class DashboardQuery(
             labels.first { it.id == library.methodId },
             choices,
             content,
+            enabled,
         )
     }
 

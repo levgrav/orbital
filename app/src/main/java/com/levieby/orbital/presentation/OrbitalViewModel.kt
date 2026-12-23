@@ -36,6 +36,10 @@ class OrbitalViewModel(
 
     fun delete(id: String) = transact { library.change { it.remove(id) } }
 
+    fun selectBodies(bodies: Set<Planet>) = transact {
+        library.change { it.copy(enabled = bodies) }
+    }
+
     fun choose(id: String) = transact { library.change { it.copy(methodId = id) } }
 
     private fun transact(action: () -> LibraryResult) {
@@ -43,6 +47,8 @@ class OrbitalViewModel(
             writes.withLock {
                 try {
                     val result = withContext(io) { action() }
+                    if (current?.enabled != result.library.enabled)
+                        options = options.copy(planets = result.library.enabled)
                     current = result.library
                     val ids = result.library.events.map { it.id }.toSet()
                     options =

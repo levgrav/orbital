@@ -64,6 +64,8 @@ class AndroidNotifier(private val context: Context) : CelebrationNotifier {
                     .setSmallIcon(android.R.drawable.ic_popup_reminder)
                     .setContentTitle(
                         if (basis == Basis.MEAN) "Time to celebrate! (mean estimate)"
+                        else if (planet.small && basis == Basis.JPL)
+                            "Time to celebrate! (Horizons estimate)"
                         else "Time to celebrate!"
                     )
                     .setContentText("${event.name} · ${planet.title} anniversary #$number")

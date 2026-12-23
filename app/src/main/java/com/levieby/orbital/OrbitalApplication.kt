@@ -16,12 +16,12 @@ class OrbitalApplication : Application() {
             MethodLabel(
                 "CALENDAR",
                 "Calendar-aligned",
-                "Keeps Earth birthdays in the original time zone. All planets scale their average years to calendar years. Feb 29 uses Feb 28 in common years.",
+                "Keeps Earth birthdays in the original time zone. All bodies scale their reference periods to calendar years. Feb 29 uses Feb 28 in common years.",
             ) to Recurrences(CalendarAlignedCalculator()),
             MethodLabel(
                 "JPL",
                 "Astronomical (JPL)",
-                "Predicts returns to the original angle around the Sun. Even Earth can land on a different date.",
+                "Predicts returns to the original angle around the Sun. Earth can land on a different date. Small bodies use sampled Horizons estimates within coverage, then mean periods.",
             ) to Recurrences(AstronomicalCalculator(LongitudeReturns(positions))),
         )
     }

@@ -32,7 +32,10 @@ internal fun MethodDialog(
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("Changes all eight planets and reminders immediately.", color = soft)
+                Text(
+                    "Applies to all selected bodies and their reminders immediately.",
+                    color = soft,
+                )
                 val example = choices.first().example
                 val event = example?.event
                 val number = example?.number

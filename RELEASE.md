@@ -1,4 +1,6 @@
-# Android releases
+# Coordinated Android and web releases
+
+One maintainer releases Orbital features together on Android and [Orbital Web](https://levgrav.github.io/lab/orbital/). Follow the [web checklist](https://github.com/levgrav/levgrav.github.io/blob/main/lab/orbital/README.md#paired-release-checklist) with the same version and synthetic fixtures. Keep the portfolio changes within `lab/orbital/`. Check both data hashes and preserve all stored body IDs and the original eight indices. Verify default and upgraded libraries, opt-in categories and individual choices, restart, reminder pause and resume, web export, and anonymous live access. Use isolated test profiles for screenshots.
 
 The v0.3.0 baseline is Android version 0.3 (code 3). Keep com.levieby.orbital and the same local debug signer for in-place updates. The baseline public certificate SHA-256 is a13f1690275cc62e011c80cdff58854b01a8fdbecd925903f3692be7c1ab8b4c. Keep the signing key local and secret.
 

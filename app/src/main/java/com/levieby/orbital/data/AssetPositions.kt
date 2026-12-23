@@ -17,11 +17,21 @@ class AssetPositions(context: Context) : Positions {
             }
         }
     }
+    private val smallBodies by lazy {
+        context.assets.openFd("horizons.eph").use { afd ->
+            FileInputStream(afd.fileDescriptor).channel.use { channel ->
+                Horizons(channel.map(FileChannel.MapMode.READ_ONLY, afd.startOffset, afd.length))
+            }
+        }
+    }
+
     override val minimum
         get() = kernel.minimum
 
     override val maximum
         get() = kernel.maximum
 
-    override fun position(planet: Planet, instant: Instant) = kernel.position(planet, instant)
+    override fun position(planet: Planet, instant: Instant) =
+        if (planet.small) smallBodies.position(planet, instant)
+        else kernel.position(planet, instant)
 }

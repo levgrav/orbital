@@ -84,12 +84,13 @@ fun cardFor(
     events: List<Event>,
     zone: ZoneId,
     model: Recurrences,
+    enabled: Set<Planet> = Planet.defaults,
 ): CardDraft {
     val day = primary.instant.atZone(zone).toLocalDate()
     val sameDay =
         model.between(
             events,
-            Planet.entries.toSet(),
+            enabled,
             day.atStartOfDay(zone).toInstant(),
             day.plusDays(1).atStartOfDay(zone).toInstant(),
         )

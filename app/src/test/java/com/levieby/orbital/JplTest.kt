@@ -53,7 +53,7 @@ class JplTest {
         assertNull(kernel.position(Planet.MARS, Instant.parse("1500-01-01T00:00:00Z")))
         val historic =
             Event("historic", "Historic", LocalDate.of(1776, 7, 4), LocalTime.NOON, ZoneOffset.UTC)
-        for (p in Planet.entries) {
+        for (p in Planet.defaults) {
             val a = jpl.next(historic, p, Instant.parse("2026-12-22T00:00:00Z"))
             assertTrue(p.title, a.usesEphemeris)
         }

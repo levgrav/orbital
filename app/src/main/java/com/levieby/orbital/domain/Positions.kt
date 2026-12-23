@@ -3,7 +3,8 @@ package com.levieby.orbital.domain
 import java.time.Instant
 import kotlin.math.*
 
-data class Position(val x: Double, val y: Double) {
+// Continuous directed turns are supplied by the Horizons table for eccentric and retrograde orbits.
+data class Position(val x: Double, val y: Double, val turns: Double? = null) {
     val longitude: Double
         get() = atan2(y, x)
 

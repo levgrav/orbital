@@ -32,9 +32,9 @@ internal fun Hero(tab: Int, method: MethodLabel, choose: () -> Unit, onAbout: ()
         listOf(
             "One birthday. Eight planets. Endless reasons for cake.",
             "Every orbit is another reason to celebrate.",
-            "Mercury is already on its way to another party.",
+            "Which orbit will bring the next party?",
             "A little party for every person and occasion.",
-            "Where was every planet when you arrived?",
+            "Where was everything when you arrived?",
         )[tab]
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

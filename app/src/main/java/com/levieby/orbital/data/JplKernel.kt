@@ -74,7 +74,7 @@ private constructor(
     }
 
     override fun position(planet: Planet, instant: Instant): Position? {
-        if (instant < minimum || instant > maximum) return null
+        if (planet.small || instant < minimum || instant > maximum) return null
         val jd = EphemerisClock.julianTdb(instant)
         val body = barycenter(0, planet.ordinal + 1, jd)
         val sun = barycenter(0, 10, jd)

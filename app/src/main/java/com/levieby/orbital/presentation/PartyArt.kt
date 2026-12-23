@@ -61,6 +61,12 @@ internal fun PartyPlanet(planet: Planet, modifier: Modifier = Modifier, party: B
                 )
             }
         }
+        if (planet.family == Family.COMET) {
+            drawLine(c.copy(alpha = .40f), p(95f, 22f), p(56f, 58f), 17 * u)
+            drawLine(cream.copy(alpha = .85f), p(96f, 33f), p(52f, 60f), 5 * u)
+            drawLine(c, p(84f, 18f), p(60f, 49f), 4 * u)
+            drawCircle(cream, 2 * u, p(94f, 48f))
+        }
         drawCircle(c, radius, globe)
         val clip =
             Path().apply {
@@ -75,6 +81,22 @@ internal fun PartyPlanet(planet: Planet, modifier: Modifier = Modifier, party: B
             }
         clipPath(clip) {
             when (planet) {
+                Planet.PLUTO -> {
+                    drawCircle(cream, 8 * u, p(49f, 43f))
+                    drawCircle(cream, 8 * u, p(60f, 43f))
+                    drawOval(cream, p(47f, 42f), Size(15 * u, 13 * u))
+                }
+                Planet.CERES,
+                Planet.ERIS -> {
+                    drawCircle(shade.copy(alpha = .2f), 8 * u, p(34f, 48f))
+                    drawCircle(cream, 4 * u, p(35f, 48f))
+                    drawCircle(cream, 3 * u, p(59f, 78f))
+                }
+                Planet.HAUMEA,
+                Planet.MAKEMAKE -> {
+                    drawLine(cream.copy(alpha = .65f), p(20f, 52f), p(80f, 41f), 8 * u)
+                    drawLine(shade.copy(alpha = .2f), p(25f, 83f), p(86f, 73f), 6 * u)
+                }
                 Planet.EARTH -> {
                     drawOval(Color(0xFF548E72), p(27f, 32f), Size(20 * u, 28 * u))
                     drawOval(Color(0xFF548E72), p(51f, 58f), Size(23 * u, 19 * u))
@@ -176,6 +198,8 @@ internal fun precisionNote(a: Anniversary): String =
         a.aligned -> " (calendar)"
         !a.usesEphemeris && a.event.time == null -> " (mean estimate; midnight)"
         !a.usesEphemeris -> " (mean estimate)"
+        a.planet.small && a.event.time == null -> " (Horizons estimate, midnight)"
+        a.planet.small -> " (Horizons estimate)"
         a.event.time == null -> " (JPL prediction, midnight assumed)"
         else -> " (JPL prediction)"
     }

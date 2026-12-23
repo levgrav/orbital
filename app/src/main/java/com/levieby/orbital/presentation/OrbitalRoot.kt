@@ -64,7 +64,8 @@ private fun OrbitalScreen(
     val tab = state.options.tab.ordinal
     val sorted = state.sorted
     val method = state.method
-    val planets = state.options.planets
+    val planets = state.options.planets.intersect(state.enabled)
+    var bodyPicker by remember { mutableStateOf(false) }
     val personFilter = state.options.person
     var editing by remember { mutableStateOf<Event?>(null) }
     var showEditor by remember { mutableStateOf(false) }
@@ -120,6 +121,20 @@ private fun OrbitalScreen(
                     onAbout = { info = true },
                 )
             }
+            item {
+                OutlinedButton(
+                    onClick = { bodyPicker = true },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Choose bodies", color = lavender)
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        if (state.enabled == Planet.defaults) "8 planets"
+                        else "${state.enabled.size} selected",
+                        color = peach,
+                    )
+                }
+            }
             if (tab == 0 || tab == 1) {
                 item {
                     SelectionRow(
@@ -135,16 +150,21 @@ private fun OrbitalScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         FilterChip(
-                            selected = planets.size == Planet.entries.size,
+                            selected = planets.size == state.enabled.size,
                             onClick = {
                                 filter(
-                                    if (planets.size == Planet.entries.size) emptySet()
-                                    else Planet.entries.toSet()
+                                    if (planets.size == state.enabled.size) emptySet()
+                                    else state.enabled
                                 )
                             },
-                            label = { Text("All planets") },
+                            label = {
+                                Text(
+                                    if (state.enabled == Planet.defaults) "All planets"
+                                    else "All selected"
+                                )
+                            },
                         )
-                        Planet.entries.forEach { planet ->
+                        state.enabled.forEach { planet ->
                             FilterChip(
                                 selected = planet in planets,
                                 onClick = {
@@ -192,11 +212,16 @@ private fun OrbitalScreen(
             }
         }
     }
+    if (bodyPicker)
+        BodyPicker(state.enabled, { bodyPicker = false }) {
+            model.selectBodies(it)
+            bodyPicker = false
+        }
     model.draft?.let { CardEditor(it, model::updateCard) }
     if (showEditor)
-        EventEditor(editing, onDismiss = { showEditor = false }) { event ->
+        EventEditor(editing, state.enabled, onDismiss = { showEditor = false }) { event ->
             model.save(event)
-            if (event.reminders.isNotEmpty()) requestPermission()
+            if (event.reminders.any { it in state.enabled }) requestPermission()
             showEditor = false
         }
     if (delete != null)
@@ -234,7 +259,7 @@ private fun OrbitalScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        "In Astronomical mode, a birthday is a return to the original heliocentric J2000 ecliptic longitude. The bundled NASA/JPL DE440 ephemeris determines positions and the app numerically solves each return. Orbital paths shift, so a planet need not be at exactly the same 3D point."
+                        "In Astronomical mode, a birthday is a return to the original heliocentric J2000 ecliptic longitude. Orbital solves crossings using NASA/JPL DE440 for planets and sampled JPL Horizons trajectories for dwarf planets and comets. Orbital paths shift, so a planet need not be at exactly the same 3D point."
                     )
                     Text(
                         "In that mode Earth also uses its actual orbital return, which can differ from a conventional calendar birthday. Outer planets use system barycenters. Predictions depend on the ephemeris, input time, and future leap seconds; historical civil-time conversions are approximate."
@@ -246,7 +271,7 @@ private fun OrbitalScreen(
                         "Notifications are best effort and may arrive late due to Android battery policies."
                     )
                     Text(
-                        "DE440 data span 1550-2650. Beyond it, astronomical dates are explicitly marked mean estimates and spatial positions are unavailable. Events and the ephemeris stay on this device."
+                        "Planet data cover 1550 to January 2650. Dwarf planets cover 1601–2499, Halley and Swift–Tuttle 1900–2150, and other comets 1960–2100. Pluto uses its system barycenter. Comet predictions can drift substantially. Outside coverage, dates use a fixed period from the last covered return or the original event. Missing positions are omitted. Events and the ephemeris stay on this device."
                     )
                 }
             },

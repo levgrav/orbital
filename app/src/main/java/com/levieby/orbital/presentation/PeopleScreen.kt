@@ -40,6 +40,7 @@ internal fun LazyListScope.peopleScreen(
     if (sorted.isEmpty())
         item { Empty("Add your friends, family, and favourite moments in history.") }
     items(sorted, key = { it.id }) { event ->
+        val active = event.reminders.intersect(state.enabled)
         val next = content.next.getValue(event.id)
         Card(
             colors = CardDefaults.cardColors(containerColor = card),
@@ -77,9 +78,9 @@ internal fun LazyListScope.peopleScreen(
                         )
                         Text(
                             if (event.reminders.isEmpty()) "Reminders off"
-                            else if (event.reminders.size == 1)
-                                "Reminders for ${event.reminders.single().title}"
-                            else "Reminders for ${event.reminders.size} planets",
+                            else if (active.isEmpty()) "Reminders paused"
+                            else if (active.size == 1) "Reminders for ${active.single().title}"
+                            else "Reminders for ${active.size} bodies",
                             color = aqua,
                             fontSize = 12.sp,
                         )
@@ -89,7 +90,8 @@ internal fun LazyListScope.peopleScreen(
                 Spacer(Modifier.height(7.dp))
                 Text(
                     "Next: ${next.planet.title} in ${countdown(now,next.instant)}" +
-                        (if (next.basis == Basis.MEAN) " (mean estimate)" else ""),
+                        (if (next.planet.small || next.basis == Basis.MEAN) precisionNote(next)
+                        else ""),
                     color = peach,
                     fontSize = 13.sp,
                 )

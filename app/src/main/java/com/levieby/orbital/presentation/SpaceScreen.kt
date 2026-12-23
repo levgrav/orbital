@@ -74,15 +74,18 @@ internal fun SolarView(
     var toScale by remember { mutableStateOf(false) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
-    var selectedPlanet by remember { mutableStateOf(Planet.EARTH) }
+    var preferred by remember { mutableStateOf(Planet.EARTH) }
     val time = content.time
-    val tracks = content.tracks
+    val tracks = content.tracks.filter { it.current != null }
+    val visible = tracks.map { it.planet }
+    val hidden = content.tracks.filter { it.current == null }.map { it.planet.title }
+    val selectedPlanet = preferred.takeIf { it in visible } ?: visible.firstOrNull() ?: preferred
+    fun ring(p: Planet) = (visible.indexOf(p) + 1f) / visible.size
     val maxAU =
         remember(tracks) {
             tracks.flatMap { it.points }.maxOfOrNull { hypot(it.x, it.y) / AU }?.coerceAtLeast(31.0)
                 ?: 31.0
         }
-    val selected = tracks.first { it.planet == selectedPlanet }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (events.isEmpty())
             Text(
@@ -121,7 +124,9 @@ internal fun SolarView(
             color = cream,
             fontSize = 13.sp,
         )
-        if (selected.current == null) {
+        if (hidden.isNotEmpty())
+            Text("Outside coverage: " + hidden.joinToString(), color = peach, fontSize = 12.sp)
+        if (tracks.isEmpty()) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = card),
                 shape = RoundedCornerShape(20.dp),
@@ -129,18 +134,16 @@ internal fun SolarView(
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Positions unavailable", color = peach, fontWeight = FontWeight.Bold)
                     Text(
-                        "This date is outside the DE440 range (1550–2650). Astronomical anniversaries use mean periods here, which cannot supply a planet's position.",
+                        "No positions are bundled for these bodies on this date. Mean estimates cannot supply a position.",
                         color = cream,
                     )
                     if (atBirth)
-                        Text(
-                            "Select Today to see the current planetary positions.",
-                            color = lavender,
-                        )
+                        Text("Select Today to see the current positions.", color = lavender)
                 }
             }
             return@Column
         }
+        val selected = tracks.first { it.planet == selectedPlanet }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FilterChip(
                 selected = !toScale,
@@ -210,7 +213,7 @@ internal fun SolarView(
                                     (-xy.y / AU / maxAU * scale).toFloat(),
                                 )
                         } else {
-                            val r = (p.ordinal + 1) / 8f * scale
+                            val r = ring(p) * scale
                             center +
                                 Offset(
                                     (cos(xy.longitude) * r).toFloat(),
@@ -252,7 +255,7 @@ internal fun SolarView(
                             } else
                                 drawCircle(
                                     c.copy(alpha = .28f),
-                                    (t.planet.ordinal + 1) / 8f * scale,
+                                    ring(t.planet) * scale,
                                     center,
                                     style = Stroke(1.1.dp.toPx()),
                                 )
@@ -295,7 +298,7 @@ internal fun SolarView(
                     }
                 }
                 Text(
-                    if (toScale) "Distance scale (AU). Planet and Sun marker sizes are exaggerated."
+                    if (toScale) "Distance scale (AU). Marker sizes are exaggerated."
                     else "Equal-spaced circles; real JPL orbital angles.",
                     color = soft,
                     fontSize = 11.sp,
@@ -303,7 +306,7 @@ internal fun SolarView(
                 )
                 Text(
                     if (focus != null && selected.origin == null)
-                        "The original date is outside DE440 coverage. No original positions or progress trails are available."
+                        "The original date is outside coverage for this body. Its original position and trail are unavailable."
                     else
                         "Filled = selected date; hollow = original position; bright trail = completed part of orbit. Pinch to zoom, drag to pan.",
                     color = soft,
@@ -316,10 +319,10 @@ internal fun SolarView(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Planet.entries.forEach { p ->
+            visible.forEach { p ->
                 FilterChip(
                     selected = p == selectedPlanet,
-                    onClick = { selectedPlanet = p },
+                    onClick = { preferred = p },
                     label = { Text(p.title) },
                     leadingIcon = {
                         Box(Modifier.size(9.dp).background(Color(p.color), CircleShape))
@@ -344,7 +347,7 @@ internal fun SolarView(
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
                     )
-                    selected.current.let {
+                    selected.current?.let {
                         Text(
                             String.format(
                                 Locale.US,
@@ -382,7 +385,7 @@ internal fun SolarView(
             }
         }
         Text(
-            "Top-down fixed J2000 ecliptic projection: JPL DE440 planetary-system barycenters (Earth geocenter). Date and future-clock uncertainty remain.",
+            "J2000 ecliptic projection · DE440 planets and sampled Horizons estimates for small bodies. Only covered arcs are shown. Comet orbits can change.",
             color = soft,
             fontSize = 11.sp,
         )

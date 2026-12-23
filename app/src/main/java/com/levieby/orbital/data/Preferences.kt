@@ -8,13 +8,20 @@ class Preferences(private val prefs: SharedPreferences, private val methods: Met
     override fun read(): Library {
         val method = prefs.getString("method", null) ?: Library().methodId
         methods.resolve(method)
-        return Library(EventJson.decode(requireNotNull(prefs.getString("events", "[]"))), method)
+        return Library(
+            EventJson.decode(requireNotNull(prefs.getString("events", "[]"))),
+            method,
+            Planet.selection(prefs.getStringSet("bodies", null)),
+        )
     }
 
     override fun save(previous: Library, next: Library) {
         methods.resolve(next.methodId)
         val original = prefs.getString("events", null)
+        val originalBodies = prefs.getStringSet("bodies", null)
         val editor = prefs.edit()
+        if (previous.enabled != next.enabled)
+            editor.putStringSet("bodies", next.enabled.map { it.name }.toSet())
         if (previous.events != next.events) {
             val encoded = EventJson.encode(next.events)
             check(EventJson.decode(encoded) == next.events)
@@ -25,6 +32,7 @@ class Preferences(private val prefs: SharedPreferences, private val methods: Met
             prefs
                 .edit()
                 .putString("events", original)
+                .putStringSet("bodies", originalBodies)
                 .putString("method", previous.methodId)
                 .apply()
             throw java.io.IOException("Preference write failed")

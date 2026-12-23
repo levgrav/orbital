@@ -5,6 +5,8 @@ import java.time.Instant
 interface OrbitalReturns {
     fun returnAt(p: Planet, origin: Instant, n: Long): Instant?
 
+    fun lastCovered(p: Planet, origin: Instant): Long = 0
+
     fun fraction(planet: Planet, origin: Instant, time: Instant): Double?
 }
 
@@ -26,7 +28,10 @@ class AstronomicalCalculator(private val source: OrbitalReturns) : CalculationMe
                     synchronized(cache) { cache[key] = it }
                 }
         if (instant != null) return Anniversary(event, planet, number, instant, Basis.JPL)
-        val estimate = key.origin.plusMillis(Math.multiplyExact(number, planet.periodMillis))
+        val covered =
+            if (planet.small) source.lastCovered(planet, key.origin).coerceIn(0, number - 1) else 0
+        val anchor = if (covered == 0L) key.origin else anniversary(event, planet, covered).instant
+        val estimate = anchor.plusMillis(Math.multiplyExact(number - covered, planet.periodMillis))
         return Anniversary(event, planet, number, estimate, Basis.MEAN)
     }
 

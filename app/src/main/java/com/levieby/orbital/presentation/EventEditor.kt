@@ -20,7 +20,12 @@ import java.time.format.DateTimeFormatter
 import java.util.UUID
 
 @Composable
-internal fun EventEditor(existing: Event?, onDismiss: () -> Unit, onSave: (Event) -> Unit) {
+internal fun EventEditor(
+    existing: Event?,
+    enabledBodies: Set<Planet>,
+    onDismiss: () -> Unit,
+    onSave: (Event) -> Unit,
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var name by remember { mutableStateOf(existing?.name ?: "") }
     var kind by remember { mutableStateOf(existing?.kind ?: EventKind.BIRTHDAY) }
@@ -108,17 +113,22 @@ internal fun EventEditor(existing: Event?, onDismiss: () -> Unit, onSave: (Event
                 )
                 HorizontalDivider()
                 Text("Party reminders", style = MaterialTheme.typography.titleMedium)
-                Text("Choose the planets to remind you about.", color = soft, fontSize = 12.sp)
+                Text(
+                    "Select reminders. Hidden bodies keep their settings while paused.",
+                    color = soft,
+                    fontSize = 12.sp,
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
-                        checked = reminders.size == Planet.entries.size,
+                        checked = reminders.containsAll(enabledBodies),
                         onCheckedChange = {
-                            reminders = if (it) Planet.entries.toSet() else emptySet()
+                            reminders =
+                                if (it) reminders + enabledBodies else reminders - enabledBodies
                         },
                     )
-                    Text("All planets")
+                    Text("All selected bodies")
                 }
-                Planet.entries.chunked(2).forEach { pair ->
+                enabledBodies.chunked(2).forEach { pair ->
                     Row(Modifier.fillMaxWidth()) {
                         pair.forEach { p ->
                             Row(
@@ -231,7 +241,7 @@ private fun EventDateField(input: TextFieldState, date: LocalDate?) {
         )
     if (date != null && (date.year <= 1550 || date.year >= 2650))
         Text(
-            "Astronomical uses mean estimates when the event falls outside DE440 coverage (1550–2650).",
+            "Astronomical uses mean estimates outside the selected body’s coverage.",
             color = peach,
             fontSize = 12.sp,
         )

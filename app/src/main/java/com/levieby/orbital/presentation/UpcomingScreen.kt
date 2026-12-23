@@ -29,7 +29,12 @@ internal fun LazyListScope.upcomingScreen(
             fontSize = 13.sp,
         )
     }
-    if (upcoming.isEmpty()) item { Empty("Nothing coming up with these filters.") }
+    if (upcoming.isEmpty())
+        item {
+            Empty(
+                "No celebrations in the next year with these filters. Open Orbits for later dates."
+            )
+        }
     upcoming.forEach { (date, entries) ->
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

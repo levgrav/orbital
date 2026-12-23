@@ -130,7 +130,10 @@ class HistoricalDateTest {
                 assertEquals(Basis.MEAN, next.basis)
                 assertEquals(event.start.plusMillis(p.periodMillis * next.number), next.instant)
                 assertEquals(next, jpl.progress(event, p, now).next)
-                assertTrue(jpl.at(event, p, next.number - 1).instant < now)
+                val previous =
+                    if (next.number == 1L) event.start
+                    else jpl.at(event, p, next.number - 1).instant
+                assertTrue(previous < now)
             }
             val tracks = SolarTracks(kernel).calculate(event, now)
             assertTrue(
