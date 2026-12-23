@@ -4,11 +4,14 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.*
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.levieby.orbital.domain.*
@@ -21,7 +24,8 @@ internal fun EventEditor(existing: Event?, onDismiss: () -> Unit, onSave: (Event
     val context = androidx.compose.ui.platform.LocalContext.current
     var name by remember { mutableStateOf(existing?.name ?: "") }
     var kind by remember { mutableStateOf(existing?.kind ?: EventKind.BIRTHDAY) }
-    var date by remember { mutableStateOf(existing?.date ?: LocalDate.now()) }
+    val dateInput = rememberTextFieldState(existing?.date?.let(EventDateInput::format).orEmpty())
+    val date = EventDateInput.parse(dateInput.text.toString())
     var time by remember { mutableStateOf(existing?.time) }
     var zoneText by remember { mutableStateOf(existing?.zone?.id ?: ZoneId.systemDefault().id) }
     var reminders by remember { mutableStateOf(existing?.reminders ?: emptySet()) }
@@ -65,21 +69,7 @@ internal fun EventEditor(existing: Event?, onDismiss: () -> Unit, onSave: (Event
                     },
                     singleLine = true,
                 )
-                OutlinedButton(
-                    onClick = {
-                        DatePickerDialog(
-                                context,
-                                { _, y, m, d -> date = LocalDate.of(y, m + 1, d) },
-                                date.year,
-                                date.monthValue - 1,
-                                date.dayOfMonth,
-                            )
-                            .show()
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(date.format(displayDate))
-                }
+                EventDateField(dateInput, date)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(
                         onClick = {
@@ -150,13 +140,13 @@ internal fun EventEditor(existing: Event?, onDismiss: () -> Unit, onSave: (Event
         },
         confirmButton = {
             Button(
-                enabled = name.isNotBlank() && zone != null,
+                enabled = name.isNotBlank() && zone != null && date != null,
                 onClick = {
                     onSave(
                         Event(
                             existing?.id ?: UUID.randomUUID().toString(),
                             name.trim(),
-                            date,
+                            requireNotNull(date),
                             time,
                             zone!!,
                             reminders,
@@ -170,4 +160,79 @@ internal fun EventEditor(existing: Event?, onDismiss: () -> Unit, onSave: (Event
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+@Composable
+private fun EventDateField(input: TextFieldState, date: LocalDate?) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val invalid = input.text.length == 8 && date == null
+    OutlinedTextField(
+        state = input,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text("Date (YYYY-MM-DD)") },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        lineLimits = TextFieldLineLimits.SingleLine,
+        inputTransformation =
+            InputTransformation {
+                val raw = asCharSequence().toString()
+                val digits = EventDateInput.digits(raw)
+                if (digits == null) revertAllChanges()
+                else if (digits != raw) replace(0, length, digits)
+            },
+        outputTransformation =
+            OutputTransformation {
+                if (length > 6) insert(6, "-")
+                if (length > 4) insert(4, "-")
+            },
+        isError = invalid,
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (input.text.isNotEmpty())
+                    TextButton(onClick = { input.clearText() }) { Text("Clear") }
+                // Avoid passing an early date to Android's 1900-based picker, which clamps it.
+                if (input.text.isEmpty() || (date != null && date.year in 1900..2100))
+                    TextButton(
+                        onClick = {
+                            val initial = date ?: LocalDate.now()
+                            DatePickerDialog(
+                                    context,
+                                    { _, year, month, day ->
+                                        val picked = LocalDate.of(year, month + 1, day)
+                                        input.setTextAndPlaceCursorAtEnd(
+                                            EventDateInput.format(picked)
+                                        )
+                                    },
+                                    initial.year,
+                                    initial.monthValue - 1,
+                                    initial.dayOfMonth,
+                                )
+                                .show()
+                        }
+                    ) {
+                        Text("Pick")
+                    }
+            }
+        },
+        supportingText = {
+            Text(
+                when {
+                    invalid -> "Enter a valid Gregorian date with a year from 0001 to 9999."
+                    date == null -> "Type 8 digits, for example 17760704 for July 4, 1776."
+                    else -> date.format(displayDate)
+                }
+            )
+        },
+    )
+    if (date != null && date.year < 1900)
+        Text(
+            "Gregorian date. Historical time zones are approximate.",
+            color = soft,
+            fontSize = 12.sp,
+        )
+    if (date != null && (date.year <= 1550 || date.year >= 2650))
+        Text(
+            "Astronomical uses mean estimates when the event falls outside DE440 coverage (1550–2650).",
+            color = peach,
+            fontSize = 12.sp,
+        )
 }

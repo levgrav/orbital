@@ -62,7 +62,10 @@ class AndroidNotifier(private val context: Context) : CelebrationNotifier {
             val notification =
                 Notification.Builder(context, channel)
                     .setSmallIcon(android.R.drawable.ic_popup_reminder)
-                    .setContentTitle("Time to celebrate!")
+                    .setContentTitle(
+                        if (basis == Basis.MEAN) "Time to celebrate! (mean estimate)"
+                        else "Time to celebrate!"
+                    )
                     .setContentText("${event.name} · ${planet.title} anniversary #$number")
                     .setContentIntent(open)
                     .setAutoCancel(true)

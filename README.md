@@ -6,6 +6,14 @@ A native Android calendar for birthdays, anniversaries and other events. Local-o
 
 Levi Eby, Orbital project, produced the custom two-dimensional data file `de440xy.eph` using `tools/ephemeris/pack.py`. The source measurements and model are from [JPL DE440](https://ssd.jpl.nasa.gov/planets/eph_export.html). Orbital projects the source coefficients onto the J2000 ecliptic and stores them in its own format. The source SPK file and SPICE Toolkit are excluded from this distribution. See [NAIF’s redistribution rules](https://naif.jpl.nasa.gov/naif/rules.html).
 
+## Version 0.6.1
+
+In **New celebration** or **Edit celebration**, enter eight digits in year, month, day order. For Independence Day, select **Anniversary** and enter **17760704**. Orbital shows Thursday, July 4, 1776. You can also paste `1776-07-04`. **Clear** lets you replace an existing date. **Pick** opens the Android calendar for modern dates.
+
+Years 0001 through 9999 CE use Gregorian rules throughout, including dates before the Gregorian calendar was introduced. There is no automatic conversion from historical local calendars. Use four digits for the year. Historical zone offsets are approximate and an omitted time means midnight in the source zone.
+
+Calendar-aligned Earth anniversaries keep July 4 in the source zone. Astronomical mode uses DE440 where both the starting position and return are available. Outside coverage, including origins before 1550, it uses labeled mean-period estimates. Space cannot show unavailable original positions or progress trails.
+
 ## Version 0.6.0
 
 Tap **Share Card** on a celebration in Calendar, Upcoming or Orbits. Edit the name and message in the preview without changing your saved events. Each planet has its own illustration. The number counts that planet's birthdays or anniversaries under the selected calculation method.

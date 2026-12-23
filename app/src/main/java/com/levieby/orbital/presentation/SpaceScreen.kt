@@ -121,6 +121,26 @@ internal fun SolarView(
             color = cream,
             fontSize = 13.sp,
         )
+        if (selected.current == null) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = card),
+                shape = RoundedCornerShape(20.dp),
+            ) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Positions unavailable", color = peach, fontWeight = FontWeight.Bold)
+                    Text(
+                        "This date is outside the DE440 range (1550–2650). Astronomical anniversaries use mean periods here, which cannot supply a planet's position.",
+                        color = cream,
+                    )
+                    if (atBirth)
+                        Text(
+                            "Select Today to see the current planetary positions.",
+                            color = lavender,
+                        )
+                }
+            }
+            return@Column
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FilterChip(
                 selected = !toScale,
@@ -282,19 +302,16 @@ internal fun SolarView(
                     modifier = Modifier.padding(8.dp),
                 )
                 Text(
-                    "Filled = selected date; hollow = original position; bright trail = completed part of orbit. Pinch to zoom, drag to pan.",
+                    if (focus != null && selected.origin == null)
+                        "The original date is outside DE440 coverage. No original positions or progress trails are available."
+                    else
+                        "Filled = selected date; hollow = original position; bright trail = completed part of orbit. Pinch to zoom, drag to pan.",
                     color = soft,
                     fontSize = 11.sp,
                     modifier = Modifier.padding(8.dp),
                 )
             }
         }
-        if (selected.current == null)
-            Text(
-                "Position unavailable outside the DE440 range (1550-2650).",
-                color = peach,
-                fontSize = 12.sp,
-            )
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -327,7 +344,7 @@ internal fun SolarView(
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
                     )
-                    selected.current?.let {
+                    selected.current.let {
                         Text(
                             String.format(
                                 Locale.US,
@@ -348,9 +365,7 @@ internal fun SolarView(
                         )
                     }
                     focus?.let { e ->
-                        if (
-                            time >= e.start && selected.current != null && selected.origin != null
-                        ) {
+                        if (time >= e.start && selected.origin != null) {
                             val progress = selected.progress ?: 0.0
                             Text(
                                 String.format(

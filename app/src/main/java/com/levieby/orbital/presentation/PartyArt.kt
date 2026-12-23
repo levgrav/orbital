@@ -176,6 +176,6 @@ internal fun precisionNote(a: Anniversary): String =
         a.aligned -> " (calendar)"
         !a.usesEphemeris && a.event.time == null -> " (mean estimate; midnight)"
         !a.usesEphemeris -> " (mean estimate)"
-        a.event.time == null -> " (midnight assumed)"
+        a.event.time == null -> " (JPL prediction, midnight assumed)"
         else -> " (JPL prediction)"
     }

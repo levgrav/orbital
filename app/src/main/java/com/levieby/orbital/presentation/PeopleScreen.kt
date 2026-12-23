@@ -31,11 +31,11 @@ internal fun LazyListScope.peopleScreen(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
         )
-        Text(
-            "${sorted.count { it.kind == EventKind.BIRTHDAY }} birthdays  |  ${sorted.count { it.kind != EventKind.BIRTHDAY }} other occasions",
-            color = soft,
-            fontSize = 13.sp,
-        )
+        val birthdays = sorted.count { it.kind == EventKind.BIRTHDAY }
+        val others = sorted.size - birthdays
+        val birthdayLabel = if (birthdays == 1) "birthday" else "birthdays"
+        val otherLabel = if (others == 1) "other occasion" else "other occasions"
+        Text("$birthdays $birthdayLabel  |  $others $otherLabel", color = soft, fontSize = 13.sp)
     }
     if (sorted.isEmpty())
         item { Empty("Add your friends, family, and favourite moments in history.") }
@@ -77,6 +77,8 @@ internal fun LazyListScope.peopleScreen(
                         )
                         Text(
                             if (event.reminders.isEmpty()) "Reminders off"
+                            else if (event.reminders.size == 1)
+                                "Reminders for ${event.reminders.single().title}"
                             else "Reminders for ${event.reminders.size} planets",
                             color = aqua,
                             fontSize = 12.sp,
@@ -86,7 +88,8 @@ internal fun LazyListScope.peopleScreen(
                 }
                 Spacer(Modifier.height(7.dp))
                 Text(
-                    "Next: ${next.planet.title} in ${countdown(now,next.instant)}",
+                    "Next: ${next.planet.title} in ${countdown(now,next.instant)}" +
+                        (if (next.basis == Basis.MEAN) " (mean estimate)" else ""),
                     color = peach,
                     fontSize = 13.sp,
                 )
