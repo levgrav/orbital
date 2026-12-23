@@ -15,6 +15,7 @@ import java.time.*
 internal fun LazyListScope.upcomingScreen(
     upcoming: Map<LocalDate, List<Anniversary>>,
     zone: ZoneId,
+    share: (Anniversary) -> Unit,
 ) {
     item {
         Text(
@@ -42,6 +43,6 @@ internal fun LazyListScope.upcomingScreen(
                     Text("${entries.size} celebrations!", color = peach, fontSize = 12.sp)
             }
         }
-        items(entries) { CelebrationCard(it, zone) }
+        items(entries) { CelebrationCard(it, zone, share) }
     }
 }

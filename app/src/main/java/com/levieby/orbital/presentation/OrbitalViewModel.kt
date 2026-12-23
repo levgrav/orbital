@@ -66,6 +66,30 @@ class OrbitalViewModel(
         }
     }
 
+    var draft by mutableStateOf<CardDraft?>(null)
+        private set
+
+    private var preparing: Job? = null
+
+    fun openCard(item: Anniversary) {
+        val source = screen ?: return
+        preparing?.cancel()
+        preparing =
+            viewModelScope.launch {
+                try {
+                    draft = withContext(cpu) { query.card(item, source) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    warning = "Could not prepare this card. Please try again."
+                }
+            }
+    }
+
+    fun updateCard(value: CardDraft?) {
+        draft = value
+    }
+
     fun dismissWarning() {
         warning = null
     }

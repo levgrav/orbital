@@ -169,12 +169,14 @@ private fun OrbitalScreen(
             when (val content = state.content) {
                 is Content.Dates ->
                     if (state.options.tab == Tab.CALENDAR)
-                        calendarScreen(state, content.days) { day ->
+                        calendarScreen(state, content.days, model::openCard) { day ->
                             model.update { it.copy(day = day) }
                         }
-                    else upcomingScreen(content.days, state.zone)
+                    else upcomingScreen(content.days, state.zone, model::openCard)
                 is Content.Orbits ->
-                    orbitsScreen(state, content) { id -> model.update { it.copy(focus = id) } }
+                    orbitsScreen(state, content, model::openCard) { id ->
+                        model.update { it.copy(focus = id) }
+                    }
                 is Content.Space -> spaceScreen(state, content, model::update)
                 is Content.People ->
                     peopleScreen(
@@ -190,6 +192,7 @@ private fun OrbitalScreen(
             }
         }
     }
+    model.draft?.let { CardEditor(it, model::updateCard) }
     if (showEditor)
         EventEditor(editing, onDismiss = { showEditor = false }) { event ->
             model.save(event)

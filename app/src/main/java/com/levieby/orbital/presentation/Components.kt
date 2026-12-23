@@ -141,7 +141,7 @@ internal fun Empty(message: String) {
 }
 
 @Composable
-internal fun CelebrationCard(a: Anniversary, zone: ZoneId) {
+internal fun CelebrationCard(a: Anniversary, zone: ZoneId, share: (Anniversary) -> Unit) {
     val dt = a.instant.atZone(zone)
     val birthday = a.event.kind == EventKind.BIRTHDAY
     Card(
@@ -174,6 +174,7 @@ internal fun CelebrationCard(a: Anniversary, zone: ZoneId) {
                     fontSize = 14.sp,
                 )
                 Text(dt.format(displayTime) + precisionNote(a), color = soft, fontSize = 12.sp)
+                ShareCardButton { share(a) }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(

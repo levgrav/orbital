@@ -26,6 +26,7 @@ private val monthFormat = DateTimeFormatter.ofPattern("MMMM uuuu")
 internal fun LazyListScope.calendarScreen(
     state: Dashboard,
     days: Map<LocalDate, List<Anniversary>>,
+    share: (Anniversary) -> Unit,
     select: (LocalDate) -> Unit,
 ) {
     val zone = state.zone
@@ -147,5 +148,5 @@ internal fun LazyListScope.calendarScreen(
                 else "No celebrations on this day. The planets are still on their way!"
             )
         }
-    items(selectedEvents) { CelebrationCard(it, zone) }
+    items(selectedEvents) { CelebrationCard(it, zone, share) }
 }

@@ -23,6 +23,7 @@ import java.time.*
 internal fun LazyListScope.orbitsScreen(
     state: Dashboard,
     content: Content.Orbits,
+    share: (Anniversary) -> Unit,
     select: (String?) -> Unit,
 ) {
     val focus = state.focus
@@ -47,7 +48,9 @@ internal fun LazyListScope.orbitsScreen(
     else {
         item { SelectionRow(sorted, focus.id, all = false, onSelect = select) }
         item { FrequencyOverview(content, now, yearEnd) }
-        items(Planet.entries) { planet -> OrbitCard(content, focus, planet, now, zone, yearEnd) }
+        items(Planet.entries) { planet ->
+            OrbitCard(content, focus, planet, now, zone, yearEnd, share)
+        }
     }
 }
 
@@ -59,6 +62,7 @@ internal fun OrbitCard(
     now: Instant,
     zone: ZoneId,
     through: Instant,
+    share: (Anniversary) -> Unit,
 ) {
     val op = content.progress.getValue(planet)
     val a = op.next
@@ -133,6 +137,7 @@ internal fun OrbitCard(
             }
             Text("Next: ${next.format(displayDate)}", color = cream, fontSize = 13.sp)
             Text(next.format(displayTime) + precisionNote(a), color = soft, fontSize = 12.sp)
+            ShareCardButton { share(a) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Next 12 months", color = soft, fontSize = 12.sp)
                 Text(

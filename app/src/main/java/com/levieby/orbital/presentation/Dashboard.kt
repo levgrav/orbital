@@ -55,6 +55,9 @@ class DashboardQuery(
     private val labels: List<MethodLabel>,
     private val solar: SolarTracks,
 ) {
+    fun card(primary: Anniversary, state: Dashboard) =
+        cardFor(primary, state.sorted, state.zone, methods.resolve(state.method.id))
+
     fun run(library: Library, options: Options, now: Instant, zone: ZoneId): Dashboard {
         val sorted =
             library.events.sortedWith(

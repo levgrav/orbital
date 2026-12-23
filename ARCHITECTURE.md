@@ -22,6 +22,8 @@ Preserve the 0.4.0 Android application ID, launcher, local preferences, notifica
 | Legacy JSON and guarded edits | EventJson, Preferences, ManageLibrary | LibraryTest |
 | Alarm selection and missed reminders | ReminderCoordinator | ReminderTest |
 | Filtering, grouping, physical tracks, state changes | DashboardQuery, OrbitalViewModel | DashboardTest |
+| Same-day selection, text and card dimensions | CelebrationCards.kt in domain | CelebrationCardsTest |
+| Android preview and PNG handoff | CardEditor, CardArtwork, SharePng | Emulator chooser and read-only receiver |
 | Compose screens and launcher | presentation package and MainActivity | tools/emulator_smoke.py |
 
 The domain package uses Kotlin and Java APIs only. Android adapters live in data. OrbitalApplication wires them together once per process. The activity owns permission prompts and refreshes the ViewModel while visible. Screen-specific controls such as map pan and zoom stay in Compose.
