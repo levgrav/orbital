@@ -8,6 +8,17 @@ Levi Eby, Orbital project, produced the custom two-dimensional data file `de440x
 
 Orbital also uses geometric vectors from [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and reference elements from the [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html). Levi Eby’s Orbital project derives its own two-dimensional samples and celebration dates. NASA and JPL do not endorse the app.
 
+## Version 0.8.1
+
+Open **Choose bodies** to see each portrait's axial tilt. The angle measures spin from the normal to the body's own orbital plane. The illustrations turn counterclockwise on the page, carrying the face, hat and equatorial rings together. Angles over 90° keep the retrograde orientation. These are representative diagrams. They do not predict the apparent pole position from Earth or the Sun on a particular date. Space positions, paths, orbital progress, celebrations and the launcher logo are unchanged.
+
+- The [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) gives obliquity to orbit in degrees. Mercury 0.034°, Venus 177.4°, Earth 23.4°, Mars 25.2°, Jupiter 3.1°, Saturn 26.7°, Uranus 97.8°, Neptune 28.3° and Pluto 119.5°.
+- [JPL's Dawn results](https://www.jpl.nasa.gov/news/ice-in-ceres-shadowed-craters-linked-to-tilt-history/) give about 4° for Ceres. [Keller et al. (2015)](https://www.aanda.org/articles/aa/full_html/2015/11/aa25964-15/aa25964-15.html) give 52° for 67P.
+- For 9P/Tempel 1, the [JPL orientation kernel](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc) gives the positive spin pole at right ascension 255°, declination 64.5° (body 1000093). Rotate that unit vector about x by −23.439291° into the J2000 ecliptic and take the angle to the orbit normal `(sin i sin Ω, −sin i cos Ω, cos i)`. [JPL SBDB](https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=9P&full-prec=true) solution K284/4 at JD 2457480.5 gives inclination 10.473491° and ascending node 68.752687°. This yields about 16° for the illustration.
+- Haumea, Makemake, Eris, Halley, Encke and Swift–Tuttle use an upright fallback labeled **Tilt not shown**. We lack a verified, directed spin obliquity for these portraits. Orbital inclination and a satellite's pole are insufficient on their own.
+
+Stable catalog IDs determine the decorative stars on both platforms. Joint cards use the ordered body IDs. Names, dates and messages never seed the star pattern. Compare the shared fixtures in `BodyPortraitTest.kt` and the web `test.mjs` when adding a body. Verify the sideways rings and upside-down hats on both single and joint cards.
+
 ## Version 0.8.0
 
 **Birthday** and **Anniversary** are the two event types. Older **Other event** entries open as anniversaries. Their IDs, dates, local times, source zones and reminder choices are preserved. Opening the editor leaves the stored record alone.

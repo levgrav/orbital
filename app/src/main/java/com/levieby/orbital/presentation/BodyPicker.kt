@@ -77,6 +77,7 @@ internal fun BodyPicker(initial: Set<Planet>, dismiss: () -> Unit, apply: (Set<P
                                         color = cream,
                                     )
                                     Text(cadence(body), color = soft, fontSize = 12.sp)
+                                    Text(body.tiltLabel, color = soft, fontSize = 12.sp)
                                 }
                                 Checkbox(body in chosen, null)
                             }

@@ -51,117 +51,139 @@ internal fun PartyPlanet(planet: Planet, modifier: Modifier = Modifier, party: B
         val shade = Color(0xFF141127)
         val globe = p(50f, 59f)
         val radius = 29f * u
-        if (planet == Planet.SATURN || planet == Planet.URANUS) {
-            rotate(-16f, globe) {
-                drawOval(
-                    c.copy(alpha = .7f),
-                    topLeft = p(5f, 46f),
-                    size = Size(90 * u, 26 * u),
-                    style = Stroke(5 * u),
-                )
-            }
-        }
         if (planet.family == Family.COMET) {
             drawLine(c.copy(alpha = .40f), p(95f, 22f), p(56f, 58f), 17 * u)
             drawLine(cream.copy(alpha = .85f), p(96f, 33f), p(52f, 60f), 5 * u)
             drawLine(c, p(84f, 18f), p(60f, 49f), 4 * u)
             drawCircle(cream, 2 * u, p(94f, 48f))
         }
-        drawCircle(c, radius, globe)
-        val clip =
-            Path().apply {
-                addOval(
-                    androidx.compose.ui.geometry.Rect(
-                        globe.x - radius,
-                        globe.y - radius,
-                        globe.x + radius,
-                        globe.y + radius,
-                    )
+
+        // Center the entire silhouette, including the hat, when it turns upside down.
+        rotate(-(planet.obliquity ?: 0.0).toFloat(), if (party) p(50f, 50f) else globe) {
+            if (planet == Planet.SATURN || planet == Planet.URANUS) {
+                drawOval(
+                    c.copy(alpha = .7f),
+                    topLeft = p(5f, 44f),
+                    size = Size(90 * u, 30 * u),
+                    style = Stroke(5 * u),
                 )
             }
-        clipPath(clip) {
-            when (planet) {
-                Planet.PLUTO -> {
-                    drawCircle(cream, 8 * u, p(49f, 43f))
-                    drawCircle(cream, 8 * u, p(60f, 43f))
-                    drawOval(cream, p(47f, 42f), Size(15 * u, 13 * u))
-                }
-                Planet.CERES,
-                Planet.ERIS -> {
-                    drawCircle(shade.copy(alpha = .2f), 8 * u, p(34f, 48f))
-                    drawCircle(cream, 4 * u, p(35f, 48f))
-                    drawCircle(cream, 3 * u, p(59f, 78f))
-                }
-                Planet.HAUMEA,
-                Planet.MAKEMAKE -> {
-                    drawLine(cream.copy(alpha = .65f), p(20f, 52f), p(80f, 41f), 8 * u)
-                    drawLine(shade.copy(alpha = .2f), p(25f, 83f), p(86f, 73f), 6 * u)
-                }
-                Planet.EARTH -> {
-                    drawOval(Color(0xFF548E72), p(27f, 32f), Size(20 * u, 28 * u))
-                    drawOval(Color(0xFF548E72), p(51f, 58f), Size(23 * u, 19 * u))
-                    drawOval(Color(0xFF548E72), p(26f, 74f), Size(14 * u, 16 * u))
-                }
-                Planet.JUPITER,
-                Planet.SATURN -> {
-                    drawLine(
-                        shade.copy(alpha = .18f),
-                        p(17f, 42f),
-                        p(83f, 42f),
-                        strokeWidth = 7 * u,
+            drawCircle(c, radius, globe)
+            val clip =
+                Path().apply {
+                    addOval(
+                        androidx.compose.ui.geometry.Rect(
+                            globe.x - radius,
+                            globe.y - radius,
+                            globe.x + radius,
+                            globe.y + radius,
+                        )
                     )
-                    drawLine(shade.copy(alpha = .2f), p(20f, 77f), p(80f, 77f), strokeWidth = 5 * u)
-                    drawOval(Color(0xFFB56863).copy(alpha = .65f), p(57f, 73f), Size(14 * u, 7 * u))
                 }
-                Planet.MERCURY,
-                Planet.MARS -> {
-                    drawCircle(shade.copy(alpha = .15f), 7 * u, p(33f, 44f))
-                    drawCircle(shade.copy(alpha = .12f), 4 * u, p(67f, 76f))
-                    drawCircle(shade.copy(alpha = .14f), 3 * u, p(28f, 70f))
+            clipPath(clip) {
+                when (planet) {
+                    Planet.PLUTO -> {
+                        drawCircle(cream, 8 * u, p(49f, 43f))
+                        drawCircle(cream, 8 * u, p(60f, 43f))
+                        drawOval(cream, p(47f, 42f), Size(15 * u, 13 * u))
+                    }
+                    Planet.CERES,
+                    Planet.ERIS -> {
+                        drawCircle(shade.copy(alpha = .2f), 8 * u, p(34f, 48f))
+                        drawCircle(cream, 4 * u, p(35f, 48f))
+                        drawCircle(cream, 3 * u, p(59f, 78f))
+                    }
+                    Planet.HAUMEA,
+                    Planet.MAKEMAKE -> {
+                        drawLine(cream.copy(alpha = .65f), p(20f, 52f), p(80f, 41f), 8 * u)
+                        drawLine(shade.copy(alpha = .2f), p(25f, 83f), p(86f, 73f), 6 * u)
+                    }
+                    Planet.EARTH -> {
+                        drawOval(Color(0xFF548E72), p(27f, 32f), Size(20 * u, 28 * u))
+                        drawOval(Color(0xFF548E72), p(51f, 58f), Size(23 * u, 19 * u))
+                        drawOval(Color(0xFF548E72), p(26f, 74f), Size(14 * u, 16 * u))
+                    }
+                    Planet.JUPITER,
+                    Planet.SATURN -> {
+                        drawLine(
+                            shade.copy(alpha = .18f),
+                            p(17f, 42f),
+                            p(83f, 42f),
+                            strokeWidth = 7 * u,
+                        )
+                        drawLine(
+                            shade.copy(alpha = .2f),
+                            p(20f, 77f),
+                            p(80f, 77f),
+                            strokeWidth = 5 * u,
+                        )
+                        drawOval(
+                            Color(0xFFB56863).copy(alpha = .65f),
+                            p(57f, 73f),
+                            Size(14 * u, 7 * u),
+                        )
+                    }
+                    Planet.MERCURY,
+                    Planet.MARS -> {
+                        drawCircle(shade.copy(alpha = .15f), 7 * u, p(33f, 44f))
+                        drawCircle(shade.copy(alpha = .12f), 4 * u, p(67f, 76f))
+                        drawCircle(shade.copy(alpha = .14f), 3 * u, p(28f, 70f))
+                    }
+                    else -> {
+                        drawOval(Color.White.copy(alpha = .19f), p(17f, 38f), Size(63 * u, 12 * u))
+                        drawOval(shade.copy(alpha = .13f), p(23f, 72f), Size(70 * u, 17 * u))
+                    }
                 }
-                else -> {
-                    drawOval(Color.White.copy(alpha = .19f), p(17f, 38f), Size(63 * u, 12 * u))
-                    drawOval(shade.copy(alpha = .13f), p(23f, 72f), Size(70 * u, 17 * u))
-                }
+                drawCircle(Color.White.copy(alpha = .20f), 14 * u, p(38f, 39f))
             }
-            drawCircle(Color.White.copy(alpha = .20f), 14 * u, p(38f, 39f))
-        }
-        if (planet == Planet.SATURN || planet == Planet.URANUS) {
-            rotate(-16f, globe) {
+            if (planet == Planet.SATURN || planet == Planet.URANUS) {
                 drawArc(
                     cream.copy(alpha = .8f),
                     0f,
                     180f,
                     false,
-                    p(5f, 46f),
-                    Size(90 * u, 26 * u),
+                    p(5f, 44f),
+                    Size(90 * u, 30 * u),
                     style = Stroke(4 * u),
                 )
             }
-        }
-        drawCircle(shade, 3.3f * u, p(41f, 61f))
-        drawCircle(shade, 3.3f * u, p(59f, 61f))
-        drawArc(shade, 10f, 160f, false, p(45f, 63f), Size(10 * u, 8 * u), style = Stroke(2 * u))
-        drawCircle(Color(0xFFF38598).copy(alpha = .6f), 4 * u, p(33f, 67f))
-        drawCircle(Color(0xFFF38598).copy(alpha = .6f), 4 * u, p(67f, 67f))
-        if (party) {
-            val hat =
-                Path().apply {
-                    moveTo(34 * u, 36 * u)
-                    lineTo(55 * u, 6 * u)
-                    lineTo(69 * u, 37 * u)
-                    close()
+            drawCircle(shade, 3.3f * u, p(41f, 61f))
+            drawCircle(shade, 3.3f * u, p(59f, 61f))
+            drawArc(
+                shade,
+                10f,
+                160f,
+                false,
+                p(45f, 63f),
+                Size(10 * u, 8 * u),
+                style = Stroke(2 * u),
+            )
+            drawCircle(Color(0xFFF38598).copy(alpha = .6f), 4 * u, p(33f, 67f))
+            drawCircle(Color(0xFFF38598).copy(alpha = .6f), 4 * u, p(67f, 67f))
+            if (party) {
+                val hat =
+                    Path().apply {
+                        moveTo(34 * u, 36 * u)
+                        lineTo(55 * u, 6 * u)
+                        lineTo(69 * u, 37 * u)
+                        close()
+                    }
+                drawPath(hat, lavender)
+                clipPath(hat) {
+                    drawLine(peach, p(34f, 20f), p(70f, 29f), 6 * u)
+                    drawLine(cream, p(36f, 32f), p(70f, 40f), 4 * u)
                 }
-            drawPath(hat, lavender)
-            clipPath(hat) {
-                drawLine(peach, p(34f, 20f), p(70f, 29f), 6 * u)
-                drawLine(cream, p(36f, 32f), p(70f, 40f), 4 * u)
+                drawCircle(peach, 5 * u, p(55f, 6f))
             }
-            drawCircle(peach, 5 * u, p(55f, 6f))
-            drawLine(cream, p(81f, 18f), p(85f, 18f), 1.6f * u)
-            drawLine(cream, p(83f, 15f), p(83f, 21f), 1.6f * u)
-            drawCircle(aqua, 1.9f * u, p(18f, 24f))
-            drawCircle(peach, 1.7f * u, p(89f, 62f))
+        }
+        if (party) {
+            val (star, mint, pink) = planet.portraitStars
+            val x = star.x.toFloat()
+            val y = star.y.toFloat()
+            drawLine(cream, p(x - 3, y), p(x + 3, y), 1.8f * u)
+            drawLine(cream, p(x, y - 4), p(x, y + 4), 1.8f * u)
+            drawCircle(aqua, 2.2f * u, p(mint.x.toFloat(), mint.y.toFloat()))
+            drawCircle(peach, 2f * u, p(pink.x.toFloat(), pink.y.toFloat()))
         }
     }
 }

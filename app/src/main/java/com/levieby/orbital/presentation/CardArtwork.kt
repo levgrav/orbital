@@ -6,7 +6,6 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.graphics.*
 import com.levieby.orbital.domain.*
-import kotlin.random.Random
 
 /** Android rasterizer. The editor displays this very bitmap and exports it losslessly. */
 internal class CardArtwork(private val content: CardContent) {
@@ -100,11 +99,12 @@ internal class CardArtwork(private val content: CardContent) {
                     )
             }
         )
-        val random = Random(601)
+        val stars = PortraitStars(content.entries.map { it.planet })
         repeat(125) {
-            val x = random.nextFloat() * 1080
-            val y = random.nextFloat() * h
-            if (x < 70 || x > 1010 || y < 660) dot(x, y, 1 + random.nextFloat() * 3, 0x55ffeed7)
+            val x = stars.next(1080)
+            val y = stars.next(frame.height)
+            if (x < 70 || x > 1010 || y < 660)
+                dot(x.toFloat(), y.toFloat(), 1f + stars.next(301) / 100f, 0x55ffeed7)
         }
         page.drawRoundRect(30f, 30f, 1050f, h - 30, 65f, 65f, paint(0x50cbb0ff, 3f))
         if (content.joint) together() else single(content.entries.single())
@@ -139,25 +139,26 @@ internal class CardArtwork(private val content: CardContent) {
                     )
             },
         )
-        page.save()
-        page.rotate(-18f, 540f, 382f)
-        page.drawOval(62f, 206f, 1018f, 558f, paint(0x60dfcaff, 4f))
-        dot(89f, 440f, 17f, mint)
-        dot(978f, 311f, 12f, peachInk)
-        page.restore()
+        page.withRotation(-18f, 540f, 382f) {
+            page.drawOval(62f, 206f, 1018f, 558f, paint(0x60dfcaff, 4f))
+            dot(89f, 440f, 17f, mint)
+            dot(978f, 311f, 12f, peachInk)
+        }
+        val sparks = PortraitStars(item.planet)
         repeat(2) { side ->
             page.withSave {
                 if (side == 1) page.scale(-1f, 1f, 540f, 340f)
-                spark(193f, 215f, 40f, if (side == 0) mint else peachInk)
-                spark(300f, 116f, 17f, paper)
-                spark(142f, 417f, 21f, purple)
-                spark(250f, 625f, 22f, paper)
+                page.translate(sparks.next(75) - 37f, sparks.next(61) - 30f)
+                spark(180f, 215f, 40f, if (side == 0) mint else peachInk)
+                spark(280f + sparks.next(61) - 30f, 116f, 17f, paper)
+                spark(142f, 417f + sparks.next(61) - 30f, 21f, purple)
+                spark(250f + sparks.next(61) - 30f, 625f, 22f, paper)
                 page.drawLine(190f, 524f, 208f, 499f, paint(colors[side + 1], 13f))
                 page.drawLine(284f, 263f, 264f, 246f, paint(colors[side + 3], 12f))
                 dot(126f, 301f, 10f, peachInk)
             }
         }
-        planet(item.planet, 540f, 422f, 213f, -7f)
+        planet(item.planet, 540f, 352f, if (item.planet == Planet.URANUS) 174f else 210f)
         text(item.name, 540f, 747f, 880, 142, 94, paper)
         text("Happy " + ordinal(item.number), 540f, 882f, 870, 116, 82, purple, "serif")
         text(item.planet.title + " " + item.occasion + "!", 540f, 987f, 932, 127, 92, peachInk)
@@ -172,7 +173,16 @@ internal class CardArtwork(private val content: CardContent) {
             val y = frame.rowTop(index) + 163f
             val even = index % 2 == 0
             page.drawRoundRect(69f, y - 159f, 1011f, y + 159f, 54f, 54f, paint(0x17cec0ff))
-            planet(item.planet, if (even) 264f else 816f, y + 36f, 104f, if (even) -9f else 9f)
+            planet(
+                item.planet,
+                if (even) 264f else 816f,
+                y,
+                when {
+                    item.planet.family == Family.COMET -> 84f
+                    item.planet == Planet.URANUS || item.planet == Planet.SATURN -> 86f
+                    else -> 97f
+                },
+            )
             val x = if (even) 703f else 377f
             text(item.name, x, y - 52f, 538, 142, 75, paper)
             text(
@@ -185,28 +195,31 @@ internal class CardArtwork(private val content: CardContent) {
                 if (even) peachInk else mint,
                 "sans-serif-medium",
             )
-            spark(if (even) 127f else 955f, y - 87f, 17f, purple)
+            val sparks = PortraitStars(item.planet)
+            val inset = 110f + sparks.next(32)
+            spark(if (even) inset else 1080f - inset, y - 124f + sparks.next(43), 15f, purple)
         }
     }
 
-    private fun planet(p: Planet, x: Float, y: Float, r: Float, tilt: Float) {
+    private fun planet(p: Planet, x: Float, y: Float, r: Float) {
         page.save()
         page.translate(x, y)
         page.scale(r / 100f, r / 100f)
-        page.rotate(tilt)
         val c = p.color.toInt()
         val ring = p == Planet.SATURN || p == Planet.URANUS
-        val angle = if (p == Planet.SATURN) -10f else -48f
         val orbit = RectF(-162f, -31f, 162f, 47f)
-        if (ring) {
-            page.withRotation(angle) { drawOval(orbit, paint(purple, 13f)) }
-        }
         if (p.family == Family.COMET) {
-            page.drawLine(36f, -15f, 168f, -102f, paint((c and 0xffffff) or 0x66000000, 43f))
-            page.drawLine(30f, -12f, 155f, -122f, paint(paper, 9f))
-            page.drawLine(47f, 4f, 167f, -65f, paint(c, 12f))
-            spark(129f, -125f, 12f, mint)
+            page.withTranslation(0f, 32f) {
+                page.drawLine(36f, -15f, 168f, -102f, paint((c and 0xffffff) or 0x66000000, 43f))
+                page.drawLine(30f, -12f, 155f, -122f, paint(paper, 9f))
+                page.drawLine(47f, 4f, 167f, -65f, paint(c, 12f))
+                spark(129f, -125f, 12f, mint)
+            }
         }
+        // Pivot above the globe so the entire hat and rings fit the portrait, even for Venus.
+        page.rotate(-(p.obliquity ?: 0.0).toFloat())
+        page.translate(0f, 32f)
+        if (ring) page.drawOval(orbit, paint(purple, 13f))
         dot(0f, 6f, 101f, 0x4422183a)
         dot(0f, 0f, 100f, c)
         page.save()
@@ -327,7 +340,7 @@ internal class CardArtwork(private val content: CardContent) {
         )
         page.restore()
         if (ring) {
-            page.withRotation(angle) { drawArc(orbit, 0f, 180f, false, paint(paper, 13f)) }
+            page.drawArc(orbit, 0f, 180f, false, paint(paper, 13f))
         }
         listOf(-1f, 1f).forEach { side ->
             dot(side * 51f, 16f, 10f, 0x99ff6b87.toInt())
