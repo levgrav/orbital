@@ -86,7 +86,6 @@ enum class Planet(
 enum class EventKind(val title: String) {
     BIRTHDAY("Birthday"),
     ANNIVERSARY("Anniversary"),
-    EVENT("Other event"),
 }
 
 data class Event(
@@ -96,7 +95,7 @@ data class Event(
     val time: LocalTime?,
     val zone: ZoneId,
     val reminders: Set<Planet> = emptySet(),
-    val kind: EventKind = EventKind.EVENT,
+    val kind: EventKind = EventKind.ANNIVERSARY,
 ) {
     val start: Instant = date.atTime(time ?: LocalTime.MIDNIGHT).atZone(zone).toInstant()
 }

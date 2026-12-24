@@ -53,12 +53,33 @@ class LibraryTest {
     fun legacyRowsAndRoundTrip() {
         val old = """[{"id":"a","name":"Star","date":"2000-02-29","zone":"UTC"}]"""
         val event = EventJson.decode(old).single()
-        assertEquals(EventKind.EVENT, event.kind)
+        assertEquals(EventKind.ANNIVERSARY, event.kind)
         assertNull(event.time)
         assertTrue(event.reminders.isEmpty())
         val events =
             listOf(event, nova.copy(name = "Nova & Sol ✨", reminders = Planet.entries.toSet()))
         assertEquals(events, EventJson.decode(EventJson.encode(events)))
+    }
+
+    @Test
+    fun legacyOtherKeepsIdentityTimeAndAlarmsWhenEdited() {
+        val expected =
+            nova.copy(
+                name = "Independence Day",
+                date = LocalDate.of(1776, 7, 4),
+                zone = ZoneId.of("America/New_York"),
+                time = LocalTime.of(9, 15),
+                kind = EventKind.ANNIVERSARY,
+                reminders = setOf(Planet.EARTH, Planet.CERES),
+            )
+        val raw = EventJson.encode(listOf(expected)).replace("ANNIVERSARY", "EVENT")
+        val row = EventJson.decode(raw).single()
+        assertEquals(expected, row)
+        val edited = row.copy(name = "Founding day")
+        val encoded = EventJson.encode(listOf(edited))
+        assertTrue(encoded.contains("ANNIVERSARY"))
+        assertEquals(expected.copy(name = "Founding day"), EventJson.decode(encoded).single())
+        assertThrows(Exception::class.java) { EventJson.decode(raw.replace("EVENT", "UNKNOWN")) }
     }
 
     @Test

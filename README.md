@@ -8,6 +8,16 @@ Levi Eby, Orbital project, produced the custom two-dimensional data file `de440x
 
 Orbital also uses geometric vectors from [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and reference elements from the [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html). Levi Eby’s Orbital project derives its own two-dimensional samples and celebration dates. NASA and JPL do not endorse the app.
 
+## Version 0.8.0
+
+**Birthday** and **Anniversary** are the two event types. Older **Other event** entries open as anniversaries. Their IDs, dates, local times, source zones and reminder choices are preserved. Opening the editor leaves the stored record alone.
+
+Tap **Original time zone** in the event editor. New events start with the system zone, without location permission. A saved event keeps its original zone. Search by city, state, country, a name like Pacific Time, an abbreviation like PST, an offset like GMT+5:45, or a full zone ID. The detected and selected zones appear above the alphabetical list. Choose a place to confirm it or cancel to leave the draft alone. Abbreviations and nearby city names are hints. Check the displayed representative city and zone ID.
+
+The offset reflects the entered date and time. The picker uses midnight when time is blank and current offsets until the date is valid. Clock gaps move forward, overlaps use the earlier occurrence, and historical rules may be approximate. Offsets can differ between devices with different time-zone data.
+
+The design follows [NN/g's time-zone selector research](https://www.nngroup.com/articles/time-zone-selectors/). Both clients share place labels generated from the [public-domain IANA tzdb tables](https://github.com/eggert/tz/tree/8ddc342da873577625dd56cc5769dc168fc03907). The single-territory rows in `zone.tab` preserve country searches even where modern rules coincide. `backward` supplies aliases. To regenerate, run `node tools/zones.mjs <tzdb-directory> <web-lab-orbital-directory>` from the Android root. The generator supplies labels and common search terms only. The operating system or browser supplies the actual rules.
+
 ## Version 0.7.2
 
 [Android update](https://github.com/levgrav/orbital/releases/tag/v0.7.2) · [Orbital Web](https://levgrav.github.io/lab/orbital/) · [Security review and repair plan](SECURITY.md)

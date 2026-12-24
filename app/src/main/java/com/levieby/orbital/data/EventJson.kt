@@ -29,7 +29,8 @@ object EventJson {
                 time,
                 ZoneId.of(row.get("zone") as String),
                 List(planets.length()) { Planet.valueOf(planets.getString(it)) }.toSet(),
-                if (row.isNull("kind")) EventKind.EVENT
+                // Earlier releases saved EVENT or omitted the type. Only the label changes.
+                if (row.isNull("kind") || row.get("kind") == "EVENT") EventKind.ANNIVERSARY
                 else EventKind.valueOf(row.getString("kind")),
             )
         }

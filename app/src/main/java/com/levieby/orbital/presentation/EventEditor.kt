@@ -32,9 +32,8 @@ internal fun EventEditor(
     val dateInput = rememberTextFieldState(existing?.date?.let(EventDateInput::format).orEmpty())
     val date = EventDateInput.parse(dateInput.text.toString())
     var time by remember { mutableStateOf(existing?.time) }
-    var zoneText by remember { mutableStateOf(existing?.zone?.id ?: ZoneId.systemDefault().id) }
+    var zone by remember { mutableStateOf(existing?.zone ?: ZoneId.systemDefault()) }
     var reminders by remember { mutableStateOf(existing?.reminders ?: emptySet()) }
-    val zone = runCatching { ZoneId.of(zoneText.trim()) }.getOrNull()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -60,12 +59,6 @@ internal fun EventEditor(
                         label = { Text("Anniversary") },
                     )
                 }
-                if (kind == EventKind.EVENT)
-                    Text(
-                        "Existing event: choose a type above, or keep it as is.",
-                        color = soft,
-                        fontSize = 12.sp,
-                    )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -98,19 +91,7 @@ internal fun EventEditor(
                 }
                 if (time == null)
                     Text("No time supplied: midnight is assumed.", color = soft, fontSize = 12.sp)
-                OutlinedTextField(
-                    value = zoneText,
-                    onValueChange = { zoneText = it },
-                    label = { Text("Original time zone") },
-                    supportingText = {
-                        Text(
-                            if (zone == null) "Enter a valid zone (e.g. America/Chicago)"
-                            else "Use the zone where the event occurred."
-                        )
-                    },
-                    isError = zone == null,
-                    singleLine = true,
-                )
+                OriginalZoneField(zone, date, time) { zone = it }
                 HorizontalDivider()
                 Text("Party reminders", style = MaterialTheme.typography.titleMedium)
                 Text(
@@ -150,7 +131,7 @@ internal fun EventEditor(
         },
         confirmButton = {
             Button(
-                enabled = name.isNotBlank() && zone != null && date != null,
+                enabled = name.isNotBlank() && date != null,
                 onClick = {
                     onSave(
                         Event(
@@ -158,7 +139,7 @@ internal fun EventEditor(
                             name.trim(),
                             requireNotNull(date),
                             time,
-                            zone!!,
+                            zone,
                             reminders,
                             kind,
                         )

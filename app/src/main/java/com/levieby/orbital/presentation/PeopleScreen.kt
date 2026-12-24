@@ -32,10 +32,14 @@ internal fun LazyListScope.peopleScreen(
             fontWeight = FontWeight.Bold,
         )
         val birthdays = sorted.count { it.kind == EventKind.BIRTHDAY }
-        val others = sorted.size - birthdays
+        val anniversaries = sorted.size - birthdays
         val birthdayLabel = if (birthdays == 1) "birthday" else "birthdays"
-        val otherLabel = if (others == 1) "other occasion" else "other occasions"
-        Text("$birthdays $birthdayLabel  |  $others $otherLabel", color = soft, fontSize = 13.sp)
+        val anniversaryLabel = if (anniversaries == 1) "anniversary" else "anniversaries"
+        Text(
+            "$birthdays $birthdayLabel  |  $anniversaries $anniversaryLabel",
+            color = soft,
+            fontSize = 13.sp,
+        )
     }
     if (sorted.isEmpty())
         item { Empty("Add your friends, family, and favourite moments in history.") }
