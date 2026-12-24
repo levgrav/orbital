@@ -217,7 +217,7 @@ internal class CardArtwork(private val content: CardContent) {
             }
         }
         // Pivot above the globe so the entire hat and rings fit the portrait, even for Venus.
-        page.rotate(-(p.obliquity ?: 0.0).toFloat())
+        page.rotate(p.portraitRotation)
         page.translate(0f, 32f)
         if (ring) page.drawOval(orbit, paint(purple, 13f))
         dot(0f, 6f, 101f, 0x4422183a)

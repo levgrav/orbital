@@ -27,14 +27,20 @@ val Planet.obliquity: Double?
             Planet.SWIFT_TUTTLE -> null
         }
 
-val Planet.tiltLabel: String
-    get() =
-        obliquity?.let {
-            "Axial tilt " +
-                it.toString().removeSuffix(".0") +
-                "°" +
-                (if (it > 90) " · retrograde" else "")
-        } ?: "Tilt not shown"
+// A portrait has no fixed observer. Only the direction on the page varies.
+val Planet.portraitRotation: Float
+    get() {
+        val magnitude = obliquity?.toFloat() ?: return 0f
+        return when (this) {
+            Planet.VENUS,
+            Planet.MARS,
+            Planet.JUPITER,
+            Planet.URANUS,
+            Planet.PLUTO,
+            Planet.TEMPEL -> magnitude
+            else -> -magnitude
+        }
+    }
 
 /**
  * Matched to portrait.mjs. Only stable ASCII body IDs determine the stars, never event data. All

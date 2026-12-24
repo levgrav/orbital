@@ -261,7 +261,17 @@ const near = {
   St_Johns: "St Johns Saint Johns",
   Jakarta: "Java",
 };
-const result = places.map(([cc, , id]) => {
+// zone.tab reference cities, in arcseconds. These are never user coordinates.
+function coordinates(value) {
+  const pair =
+    /^([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?$/.exec(value);
+  if (!pair) throw Error("Check zone.tab coordinates");
+  const seconds = (i) =>
+    (pair[i] === "-" ? -1 : 1) *
+    (+pair[i + 1] * 3600 + +pair[i + 2] * 60 + +(pair[i + 3] || 0));
+  return [seconds(1), seconds(5)];
+}
+const result = places.map(([cc, point, id, comment = ""]) => {
   const name = id.split("/").at(-1);
   const city = location[name] || name.replaceAll("_", " ");
   const label = [city, states[name] === city ? "" : states[name], countries[cc]]
@@ -269,7 +279,15 @@ const result = places.map(([cc, , id]) => {
     .join(", ");
   const [region, abbr] = regions[name] || [];
   const more = [cc, keywords[cc], abbr, near[name]].filter(Boolean).join(" ");
-  return [id, label, region || "", more, (links.get(id) || []).join(" ")];
+  return [
+    id,
+    label,
+    region || "",
+    more,
+    (links.get(id) || []).join(" "),
+    ...coordinates(point),
+    comment.includes("most areas") ? "1" : "0",
+  ];
 });
 result.push([
   "UTC",
@@ -277,6 +295,9 @@ result.push([
   "Coordinated Universal Time",
   "GMT Greenwich Mean Time",
   "Etc/UTC Etc/GMT GMT Zulu",
+  "",
+  "",
+  "0",
 ]);
 const key = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 result.sort((a, b) =>

@@ -4,7 +4,7 @@ import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -135,6 +135,7 @@ private fun ZonePicker(
         remember(directory, selected, device, query, date, time) {
             directory?.search(query, selected, device, ::seconds).orEmpty()
         }
+    val deviceKey = remember(directory, device) { directory?.describe(device)?.canonical }
     val scroll = rememberLazyListState()
     LaunchedEffect(query) { scroll.scrollToItem(0) }
     Dialog(
@@ -214,9 +215,20 @@ private fun ZonePicker(
                         modifier = Modifier.fillMaxWidth().weight(1f).selectableGroup(),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        items(results, key = { it.zone.id }) { place ->
+                        itemsIndexed(results, key = { _, place -> place.zone.id }) { index, place ->
+                            val previous = results.getOrNull(index - 1)
+                            if (previous != null && previous.nearby != place.nearby) {
+                                Text(
+                                    if (place.nearby) "Nearby offsets" else "More cities · A–Z",
+                                    color = lavender,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    modifier =
+                                        Modifier.padding(start = 8.dp, top = 10.dp, bottom = 4.dp)
+                                            .semantics { heading() },
+                                )
+                            }
                             val chosen = place.zone == selected
-                            val detected = place.zone == device
+                            val detected = place.canonical == deviceKey
                             val tint =
                                 when {
                                     detected -> peach.copy(alpha = 0.12f)

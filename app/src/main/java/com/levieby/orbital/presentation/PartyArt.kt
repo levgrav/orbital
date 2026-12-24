@@ -59,7 +59,7 @@ internal fun PartyPlanet(planet: Planet, modifier: Modifier = Modifier, party: B
         }
 
         // Center the entire silhouette, including the hat, when it turns upside down.
-        rotate(-(planet.obliquity ?: 0.0).toFloat(), if (party) p(50f, 50f) else globe) {
+        rotate(planet.portraitRotation, if (party) p(50f, 50f) else globe) {
             if (planet == Planet.SATURN || planet == Planet.URANUS) {
                 drawOval(
                     c.copy(alpha = .7f),

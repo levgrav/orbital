@@ -30,8 +30,12 @@ class BodyPortraitTest {
             ),
             Planet.entries.map { it.obliquity },
         )
-        assertEquals("Axial tilt 97.8° · retrograde", Planet.URANUS.tiltLabel)
-        assertEquals("Tilt not shown", Planet.HALLEY.tiltLabel)
+        val signs = listOf(-1, 1, -1, 1, 1, -1, 1, -1, -1, 1, 0, 0, 0, 0, 0, -1, 1, 0)
+        Planet.entries.forEachIndexed { index, p ->
+            val magnitude = (p.obliquity ?: 0.0).toFloat()
+            assertEquals(magnitude, kotlin.math.abs(p.portraitRotation), 0f)
+            assertEquals(magnitude * signs[index], p.portraitRotation, 0f)
+        }
     }
 
     @Test

@@ -8,6 +8,12 @@ Levi Eby, Orbital project, produced the custom two-dimensional data file `de440x
 
 Orbital also uses geometric vectors from [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and reference elements from the [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html). Levi Eby’s Orbital project derives its own two-dimensional samples and celebration dates. NASA and JPL do not endorse the app.
 
+## Version 0.8.2
+
+**Original time zone** pins the device zone and any different saved zone. **Nearby offsets** suggests up to three other UTC offsets, closest first, based on the event's local date and time. Without a complete date, it uses current offsets. It skips offsets already pinned or suggested. Ties favor the same country, its main regional zones where identified by IANA, then distance between representative cities. The reference points come from [IANA zone.tab](https://github.com/eggert/tz/blob/8ddc342da873577625dd56cc5769dc168fc03907/zone.tab). They do not indicate the user's location. No location access is needed. Other cities remain alphabetical. Searching ignores the suggestions and still accepts full IDs. A saved alias keeps its original spelling.
+
+The tilt labels are gone. The graphics retain the angles documented below, including retrograde tilts. Some portraits now lean the opposite way. Either direction works in this illustration because it has no fixed viewpoint. Body-specific stars, Space geometry, event times and reminders are unchanged.
+
 ## Version 0.8.1
 
 Open **Choose bodies** to see each portrait's axial tilt. The angle measures spin from the normal to the body's own orbital plane. The illustrations turn counterclockwise on the page, carrying the face, hat and equatorial rings together. Angles over 90° keep the retrograde orientation. These are representative diagrams. They do not predict the apparent pole position from Earth or the Sun on a particular date. Space positions, paths, orbital progress, celebrations and the launcher logo are unchanged.

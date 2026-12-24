@@ -39,6 +39,54 @@ class ZoneDirectoryTest {
         assertEquals(listOf("UTC"), search("UTC"))
     }
 
+    private fun browse(day: String, home: ZoneId = device, saved: ZoneId = home) =
+        directory.search("", saved, home) {
+            zoneOffsetSeconds(it, LocalDate.parse(day), LocalTime.NOON, now)
+        }
+
+    @Test
+    fun nearbyOffsetsRespectSeasonsFractionalHoursAndCityOrder() {
+        val july = browse("2025-07-02")
+        val january = browse("2025-01-02")
+        val east = "America/Indiana/Indianapolis"
+        assertEquals(
+            listOf(east, "America/Denver", "America/Phoenix"),
+            july.filter { it.nearby }.map { it.zone.id },
+        )
+        assertEquals(
+            listOf(east, "America/Denver", "America/Los_Angeles"),
+            january.filter { it.nearby }.map { it.zone.id },
+        )
+        assertEquals("Africa/Abidjan", july[4].zone.id)
+        val nepal = browse("2025-07-02", ZoneId.of("Asia/Kathmandu"))
+        assertEquals(
+            listOf("Asia/Thimphu", "Asia/Kolkata", "Asia/Yangon"),
+            nepal.filter { it.nearby }.map { it.zone.id },
+        )
+        assertFalse(directory.search("India", device, device) { 0 }.any { it.nearby })
+    }
+
+    @Test
+    fun pinnedAliasesAndOffsetsAreNotRepeated() {
+        val same = browse("2025-07-02", device, ZoneId.of("US/Central"))
+        assertEquals("US/Central", same.first().zone.id)
+        assertEquals(1, same.count { it.canonical == device.id })
+        val summer = browse("2025-07-02", device, original)
+        assertEquals(listOf(device.id, original.id), summer.take(2).map { it.zone.id })
+        assertEquals(3, summer.count { it.nearby })
+        assertEquals(
+            5,
+            summer
+                .take(5)
+                .map { zoneOffsetSeconds(it.zone, LocalDate.of(2025, 7, 2), LocalTime.NOON, now) }
+                .distinct()
+                .size,
+        )
+        assertEquals(summer.size, summer.distinctBy { it.canonical }.size)
+        assertEquals(3, browse("1776-07-04").count { it.nearby })
+        assertFalse(directory.search("", device, device) { 0 }.any { it.nearby })
+    }
+
     @Test
     fun searchPlacesRegionsOffsetsAndAbbreviations() {
         for ((query, id) in
