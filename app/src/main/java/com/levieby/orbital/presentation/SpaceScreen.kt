@@ -29,6 +29,14 @@ import kotlin.math.*
 
 private const val AU = 149597870.7
 
+// Kepler's third law gives the same ordering for reference period and semi-major axis.
+// Rank only visible bodies. Keep catalog, selector and drawing order intact.
+internal fun schematicRings(visible: List<Planet>): Map<Planet, Int> =
+    visible
+        .sortedWith(compareBy(Planet::days, Planet::name))
+        .mapIndexed { index, body -> body to index + 1 }
+        .toMap()
+
 internal fun LazyListScope.spaceScreen(
     state: Dashboard,
     content: Content.Space,
@@ -80,7 +88,8 @@ internal fun SolarView(
     val visible = tracks.map { it.planet }
     val hidden = content.tracks.filter { it.current == null }.map { it.planet.title }
     val selectedPlanet = preferred.takeIf { it in visible } ?: visible.firstOrNull() ?: preferred
-    fun ring(p: Planet) = (visible.indexOf(p) + 1f) / visible.size
+    val rings = remember(visible) { schematicRings(visible) }
+    fun ring(p: Planet) = rings.getValue(p).toFloat() / rings.size
     val maxAU =
         remember(tracks) {
             tracks.flatMap { it.points }.maxOfOrNull { hypot(it.x, it.y) / AU }?.coerceAtLeast(31.0)
@@ -299,7 +308,8 @@ internal fun SolarView(
                 }
                 Text(
                     if (toScale) "Distance scale (AU). Marker sizes are exaggerated."
-                    else "Equal-spaced circles; real JPL orbital angles.",
+                    else
+                        "${selectedPlanet.title} · Ring ${rings.getValue(selectedPlanet)} of ${rings.size} from the Sun. Rings are evenly spaced by orbital period, shortest first. Distances are not to scale.",
                     color = soft,
                     fontSize = 11.sp,
                     modifier = Modifier.padding(8.dp),

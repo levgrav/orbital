@@ -11,6 +11,47 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CatalogTest {
+    @Test
+    fun schematicRingsRankOnlyVisibleBodiesByOrbitSize() {
+        val expected =
+            listOf(
+                Planet.MERCURY,
+                Planet.VENUS,
+                Planet.EARTH,
+                Planet.MARS,
+                Planet.ENCKE,
+                Planet.CERES,
+                Planet.TEMPEL,
+                Planet.CHURYUMOV,
+                Planet.JUPITER,
+                Planet.SATURN,
+                Planet.HALLEY,
+                Planet.URANUS,
+                Planet.SWIFT_TUTTLE,
+                Planet.NEPTUNE,
+                Planet.PLUTO,
+                Planet.HAUMEA,
+                Planet.MAKEMAKE,
+                Planet.ERIS,
+            )
+        assertEquals(Planet.entries.toSet(), expected.toSet())
+        for (visible in
+            listOf(
+                Planet.entries.toList(),
+                Planet.entries.reversed(),
+                Planet.defaults.toList(),
+                listOf(Planet.JUPITER, Planet.MARS, Planet.CERES),
+                listOf(Planet.HALLEY, Planet.ENCKE, Planet.NEPTUNE, Planet.PLUTO),
+                listOf(Planet.CERES),
+                emptyList(),
+            )) {
+            val rings = schematicRings(visible)
+            val ranked = expected.filter { it in visible }
+            assertEquals(ranked.size, rings.size)
+            ranked.forEachIndexed { index, body -> assertEquals(index + 1, rings.getValue(body)) }
+        }
+    }
+
     private val table by lazy {
         val asset =
             listOf("src/main/assets", "app/src/main/assets")
