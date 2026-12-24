@@ -7,14 +7,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: '21'
       - name: Install Android platform
         run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
-      - name: Run tests, lint and build with the runner's temporary debug signer
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
+      - name: Run tests, lint and build the unsigned release
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease

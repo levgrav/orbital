@@ -67,6 +67,9 @@ class LibraryTest {
         for (raw in
             listOf(
                 "broken",
+                "[$row] trailing",
+                "[$row]".replace("2024-01-01", "0000-01-01"),
+                "[$row]".replace("2024-01-01", "+10000-01-01"),
                 "[$row,{}]",
                 "[$row,$row]",
                 "[$row]".replace("EARTH", "UNKNOWN"),

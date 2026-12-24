@@ -8,10 +8,14 @@ class Preferences(private val prefs: SharedPreferences, private val methods: Met
     override fun read(): Library {
         val method = prefs.getString("method", null) ?: Library().methodId
         methods.resolve(method)
+        val ids = prefs.getStringSet("bodies", null)
+        val enabled = Planet.selection(ids)
+        // A newer app may have saved unknown IDs. Do not replace them with a guessed selection.
+        require(ids == null || enabled.map { it.name }.toSet() == ids)
         return Library(
             EventJson.decode(requireNotNull(prefs.getString("events", "[]"))),
             method,
-            Planet.selection(prefs.getStringSet("bodies", null)),
+            enabled,
         )
     }
 

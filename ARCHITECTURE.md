@@ -8,8 +8,8 @@ Preserve the 0.4.0 Android application ID, launcher, local preferences, notifica
 2. Separate domain types, recurrence traversal, calendar interpolation and JPL returns. Keep the ephemeris immutable after mapping. Limit the return cache to one engine, keep synchronization short and never cache people. Test interval boundaries and identical behavior across implementations.
 3. Move JSON and Android scheduling into adapters. Reject damaged lists as a unit so an edit cannot silently discard an unreadable row. Preserve the old preference keys, legacy defaults, method identifiers, and reminder request code. Exercise failures, selected planets, late delivery and restoration with a fixed clock.
 4. Bind dependencies at application startup. Use a lifecycle ViewModel to own persistent state changes and dispatch blocking work. Separate tab content, reusable artwork, dialogs and the Android activity. Run queries off the UI thread and discard stale results. Space always gets the physical model.
-5. Run regression tests, lint and a private CI build. Smoke-test the launcher, all five tabs, both settings, reminders and a fictional event on the explicitly selected emulator. Inspect the signed artifact and review the diff before pushing.
-6. Publish only the local build to the private prerelease. Verify the downloaded APK digest and tag. Report residual risks and checks which could not run.
+5. Run regression tests, lint and an unsigned CI build. Smoke-test the launcher, all five tabs, both settings, reminders and a fictional event on the explicitly selected emulator. Inspect the signed artifact and review the diff before pushing.
+6. Publish only the local build to the public prerelease. Verify the downloaded APK digest and tag. Report residual risks and checks which could not run.
 
 ## Where changes belong
 
@@ -23,7 +23,7 @@ Preserve the 0.4.0 Android application ID, launcher, local preferences, notifica
 | Alarm selection and missed reminders | ReminderCoordinator | ReminderTest |
 | Filtering, grouping, physical tracks, state changes | DashboardQuery, OrbitalViewModel | DashboardTest |
 | Same-day selection, text and card dimensions | CelebrationCards.kt in domain | CelebrationCardsTest |
-| Android preview and PNG handoff | CardEditor, CardArtwork, SharePng | Emulator chooser and read-only receiver |
+| Android preview and PNG handoff | CardEditor, CardArtwork, SharePng, CardCache | Emulator chooser and read-only receiver |
 | Compose screens and launcher | presentation package and MainActivity | tools/emulator_smoke.py |
 
 The domain package uses Kotlin and Java APIs only. Android adapters live in data. OrbitalApplication wires them together once per process. The activity owns permission prompts and refreshes the ViewModel while visible. Screen-specific controls such as map pan and zoom stay in Compose.
@@ -42,7 +42,7 @@ The alarm request code remains 1. Boot, package replacement and app startup rest
 
 ## Verification
 
-Use JDK 21, SDK 37 and the checked-in wrapper. Run `./gradlew testDebugUnitTest lintDebug assembleDebug` or the Windows wrapper. The private workflow uses an ephemeral debug certificate. Only the local APK verified against RELEASE.md is distributed.
+Use JDK 21, SDK 37 and the checked-in wrapper. Run `./gradlew testDebugUnitTest lintDebug assembleDebug` or the Windows wrapper. CI builds an unsigned release. Distribute only a non-debuggable APK signed locally and checked using [the release instructions](RELEASE.md).
 
 The fixture orbital040.csv records the unmodified v0.4.0 engine at 2026-12-22T19:00:00Z for a fictional 2000-02-29 07:15 America/Chicago birthday. Columns are method ID, planet, ordinal, next instant, previous instant and progress. Keep this separate from de440_reference.csv, which checks the numerical implementation against jplephem.
 

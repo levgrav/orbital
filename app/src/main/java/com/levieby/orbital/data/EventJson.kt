@@ -4,11 +4,14 @@ import com.levieby.orbital.domain.*
 import java.time.*
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONTokener
 
 /** Read the entire 0.4 list or fail without writing. Only optional legacy fields default. */
 object EventJson {
     fun decode(raw: String): List<Event> {
-        val rows = JSONArray(raw)
+        val input = JSONTokener(raw)
+        val rows = input.nextValue() as JSONArray
+        require(input.nextClean() == '\u0000')
         val ids = mutableSetOf<String>()
         return List(rows.length()) { index ->
             val row = rows.getJSONObject(index)
@@ -22,9 +25,9 @@ object EventJson {
             Event(
                 id,
                 name,
-                LocalDate.parse(row.getString("date")),
+                LocalDate.parse(row.get("date") as String).also { require(it.year in 1..9999) },
                 time,
-                ZoneId.of(row.getString("zone")),
+                ZoneId.of(row.get("zone") as String),
                 List(planets.length()) { Planet.valueOf(planets.getString(it)) }.toSet(),
                 if (row.isNull("kind")) EventKind.EVENT
                 else EventKind.valueOf(row.getString("kind")),

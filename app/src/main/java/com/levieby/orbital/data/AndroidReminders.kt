@@ -68,6 +68,13 @@ class AndroidNotifier(private val context: Context) : CelebrationNotifier {
                             "Time to celebrate! (Horizons estimate)"
                         else "Time to celebrate!"
                     )
+                    .setVisibility(Notification.VISIBILITY_PRIVATE)
+                    .setPublicVersion(
+                        Notification.Builder(context, channel)
+                            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+                            .setContentTitle("Orbital celebration")
+                            .build()
+                    )
                     .setContentText("${event.name} · ${planet.title} anniversary #$number")
                     .setContentIntent(open)
                     .setAutoCancel(true)

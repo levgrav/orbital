@@ -11,6 +11,12 @@ sys.path.insert(0, str(Path(__file__).parent / "deps"))
 from jplephem.spk import SPK
 root = Path(__file__).resolve().parents[2]
 source = Path(__file__).with_name("de440.bsp")
+with source.open("rb") as raw:
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: raw.read(1024 * 1024), b""):
+        digest.update(chunk)
+if digest.hexdigest() != "a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5":
+    raise ValueError("Unexpected DE440 kernel checksum")
 kernel = SPK.open(str(source))
 out = root / "app/src/main/assets/de440xy.eph"
 out.parent.mkdir(parents=True, exist_ok=True)

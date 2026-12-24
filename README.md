@@ -8,6 +8,12 @@ Levi Eby, Orbital project, produced the custom two-dimensional data file `de440x
 
 Orbital also uses geometric vectors from [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and reference elements from the [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html). Levi Eby’s Orbital project derives its own two-dimensional samples and celebration dates. NASA and JPL do not endorse the app.
 
+## Version 0.7.2
+
+[Android update](https://github.com/levgrav/orbital/releases/tag/v0.7.2) · [Orbital Web](https://levgrav.github.io/lab/orbital/) · [Security review and repair plan](SECURITY.md)
+
+Install the update over your previous version to keep your events. The Android package now disables debugging, limits backup and lock-screen exposure, and clears old share images at startup and on the next share. Both apps protect invalid saved selections from accidental overwrites. The web app checks data files before use and keeps failed or cancelled native shares from silently downloading a copy.
+
 ## Version 0.7.1
 
 In **Space → Schematic**, visible rings run from shortest to longest reference period. For bodies orbiting the Sun, this gives the same order as representative semi-major axis by Kepler’s third law. Ceres now sits between Mars and Jupiter. Selecting an object shows its ring number within the visible set. Equal gaps are a diagram convention. **To scale** still plots projected JPL positions and paths, including eccentric comet orbits.

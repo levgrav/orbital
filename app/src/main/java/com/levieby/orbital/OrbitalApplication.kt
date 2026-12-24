@@ -9,6 +9,12 @@ import kotlinx.coroutines.*
 
 class OrbitalApplication : Application() {
     val worker = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        worker.launch { CardCache(cacheDir).removeExpired() }
+    }
+
     private val clock = Clock.systemUTC()
     private val positions by lazy { AssetPositions(this) }
     private val entries by lazy {
